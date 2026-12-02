@@ -1,0 +1,152 @@
+# Host PC: remote access and DOSEMU
+
+Working notes and findings for the Linux host PC that drives the ISA Pertec card. Newest findings are added to the [findings log](#findings-log) at the bottom.
+
+## Host
+
+| | |
+|---|---|
+| Hostname | `ubuntu-mainframe` |
+| Address | `192.168.2.146` (LAN) |
+| OS | Ubuntu 18.04 (OpenSSH 7.6p1 Ubuntu-4ubuntu0.7) |
+| Login | `ssh chris@192.168.2.146` (key auth with the Mac's `~/.ssh/id_rsa`) |
+| Root | `chris` has passwordless sudo (`chris ALL=(ALL) NOPASSWD: ALL`) → `ssh chris@192.168.2.146 'sudo -n <cmd>'` |
+
+- `root@192.168.2.146` over SSH does **not** work: Ubuntu's sshd allows root by key only (`PermitRootLogin prohibit-password`), and root has no authorised key. Use `chris` + sudo instead.
+- The root password works at the local console only.
+
+## DOSEMU
+
+- Version: **DOSEMU 1.4.0.8** (`/usr/bin/dosemu`).
+- System config: `/etc/dosemu/dosemu.conf`. The settings that matter (non-default):
+  ```
+  $_hdimage = "/dos"              # C: drive is the /dos directory
+  $_sound = (off)                 # added 2026-11-29
+  $_sb_base = (0x280)             # added 2026-11-29, moves emulated SB off the card's ports
+  $_ports = "range 0x220,0x240"   # passes the Pertec card's I/O ports through to the hardware
+  ```
+  Backup of the config before the 2026-11-29 changes: `/etc/dosemu/dosemu.conf.bak-2026-11-29`.
+- Must run as root (`sudo dosemu -s ...`) for direct port access ("full feature mode").
+- Boot log: `sudo` keeps `HOME=/home/chris`, so runs via sudo log to **`/home/chris/.dosemu/boot.log`**. `/root/.dosemu/boot.log` is only written when logged in as root at the console.
+- DOSEMU needs a terminal. Over a non-interactive SSH session it fails with `Your terminal lacks the ability to clear the screen or position the cursor`. Run it under `script` to provide a pseudo-terminal (as `dosrun` does).
+
+### The DOS drive (C: = `/dos`)
+
+- MS-DOS 6.22, **German** locale (messages are in German).
+- `/dos` is a FAT partition, so its files can be read/edited directly from Linux.
+- Tape utilities: `C:\PERTEC\ATC-16-1` (also `ATC-16-2`, `B38`). Files include `TPOS.COM`, `TDUMP.COM`, `TDIR.COM`, `TBACKUP.COM`, `TRESTORE.COM`, `TINSTALL.COM`, `SCRATCH.COM`, `TDS.DEV`, `TCONFIG.SYS`.
+- `CONFIG.SYS` does **not** load `TDS.DEV`; the utilities still talk to the card directly.
+- `C:\RUNTAPE.BAT` (used in previous attempts) — **moves the tape**:
+  ```bat
+  C:\PERTEC\ATC-16-1\TPOS.COM TAPE0: /BOT
+  C:\PERTEC\ATC-16-1\TDUMP.COM TAPE0: /ASCII
+  C:\PERTEC\ATC-16-1\TPOS.COM TAPE0: /BOT
+  ```
+  Previous invocation from shell history: `sudo dosemu -s dumb -input '          c:\\RUNTAPE.BAT\r'`.
+- `C:\EXITEMU.COM`: copy of `/usr/lib/dosemu/drive_z/dosemu/exitemu.com`, added so DOS can shut DOSEMU down (the D: drive isn't mapped inside DOS).
+
+### `dosrun` helper
+
+Source: [`tools/dosrun`](../tools/dosrun). Installed on the host at `/usr/local/bin/dosrun`.
+
+```bash
+ssh chris@192.168.2.146 'sudo -n dosrun "VER" "DIR C:\PERTEC\ATC-16-1 /W"'
+```
+
+- Each argument is one DOS command line. They're written to `C:\_DOSRUN.BAT`, run, then followed by a 2-second pause (`CHOICE`) so the screen output is flushed, and `C:\EXITEMU.COM`.
+- `DOSRUN_TIMEOUT` (seconds, default 120) kills DOSEMU if it hangs.
+- Only suitable for command-line programs; full-screen programs won't render.
+
+## ⚠️ Tape safety
+
+The tape can **spin out of control** if the wrong commands are issued. Before running any command that touches the drive (`TPOS`, `TDUMP`, `RUNTAPE.BAT`, etc.), make sure someone is standing by at the drive, ready to switch it off.
+
+## Findings log
+
+### 2026-11-29
+
+- **"Dead PSU" was actually a flat CMOS battery.** The BIOS lost its settings, including power-on after mains is restored, so the PC stayed off when the mains was switched on. Pressing the power button starts it. To do: replace the battery and re-enter BIOS settings (power-on after AC loss, IRQ/DMA reservations for the card, parallel-port mode). BIOS settings now differ from whatever was set during the earlier bad-read attempts.
+- SSH access established as `chris` (see [Host](#host)); `root@` SSH is blocked by default Ubuntu config.
+- **Port conflict found in DOSEMU:** every boot logged `ERROR: PORT: conflicting devices: SB Emulation & std port io for port 0x220`. The card's passed-through ports (0x220–0x240) overlapped DOSEMU's emulated Sound Blaster (default base 0x220, IRQ 5, DMA 1). Possibly related to the bad-read symptom (see README "Known issues"). Fixed by `$_sound = (off)` and `$_sb_base = (0x280)`; the boot log now shows `range of I/O ports 0x0220-0x0240` with no conflict. (Not yet tested which of the two settings alone is enough.)
+- **Card software identified:** `TPOS Tape Positioning Utility, Catamount Corporation Version 3.2f, (C) 1990 IDB Corp.` So the card/software is Catamount (IDB), "ATC-16", not necessarily Overland as the README guessed.
+- **First remote tape command succeeded:** `TPOS TAPE0: /BOT` → `Tape Already at BOT - Continuing . . . Normal End of Positioning`. The card and drive respond to commands under DOSEMU after the SB fix. The tape didn't move.
+- **First tape read under DOSEMU (after the SB fix):** `TDUMP TAPE0:/BOT/FILES:1 C:\TDUMP1.TXT`, started 16:33:01, ended 16:34:03 (~60 s). The tape spun during the read and **stopped by itself** afterwards (no power-off needed). Output:
+  ```
+  **** Beginning of Tape ****
+  ***  File Mark ***
+  **** End of Dump ****
+  ```
+  No error and **no memory-like garbage** (the old symptom), but also **no data blocks** before the first file mark. Possible causes: blank start of tape, density mismatch, or the drive taking about a minute to give up and report a file mark. Still to check: tape density (label), the drive's density indicator, and whether the tape is known to hold data.
+- `TDUMP` has no "first N blocks" option; `/FILES:n` limits by file count. The full option list comes from `TDUMP /?`, which doesn't touch the tape.
+- `dosrun` timeout for tape commands is now **60 s** (`DOSRUN_TIMEOUT=60`), at the user's request. Killing DOSEMU doesn't necessarily stop the drive: a command it has already accepted keeps running, so a person at the power switch is still needed.
+- **Read past the first file mark:** `TDUMP TAPE0:/BOT/SF:1/FILES:1 C:\TDUMP2.TXT` (16:35:59). The drive rewound fast, then read slowly forward in `Skipping File(s) Forward . . .`. Nothing was found within the 60 s timeout and no dump file was written. **After DOSEMU was killed, the drive kept reading forward on its own** (still executing the skip-file command) and then stopped by itself. So a timeout doesn't stop motion already started; a skip command on blank tape may run on.
+- `TPOS TAPE0: /BOT` afterwards rewound to BOT cleanly in ~24 s (`Normal End of Positioning`). Use this to recover the tape position.
+- The drive has **no front-panel indicators** (no density or status lights).
+- Current conclusion: commands work reliably. The loaded tape appears **blank** after an initial file mark, or unreadable at this drive's density. Contents and density are unknown. Next: write + read-back test (`TBACKUP` / `TRESTORE`) on an expendable tape with a write ring. `TBACKUP` prompts `Reply "y<cr>" to Relabel` on unlabelled tapes.
+- **Write test failed with a DMA error (confirms the README's main hypothesis):** made a 32 KB random file `C:\TAPETEST\TEST.BIN` (reference copy `~/tapetest/TEST.BIN.orig` on the host, sha256 `5fb275bd…07e0`) and ran `ECHO Y| TBACKUP C:\TAPETEST\TEST.BIN TAPE0:` (16:38:59). Output: `Beginning Tape Test . . .` then **`TBACKUP Error 2 - Interface Error - DMA Overflow`**. DOSEMU exited at 16:39:50, after which the drive **shuttled constantly backwards and forwards on its own** and had to be stopped at the drive.
+  - Conclusion: **ISA DMA doesn't work under DOSEMU**, as suspected. I/O-port commands (rewind, skip) work, but data transfers never complete. The earlier "no data blocks" read was probably the same failure, so **the tape may not be blank**.
+  - DOSEMU can't be used for data transfer. Next: Phase 2, boot real DOS. `/dos` already holds MS-DOS 6.22 system files (`IO.SYS`, `MSDOS.SYS`, `COMMAND.COM`); check whether it's bootable or can be chain-loaded from GRUB.
+- **DOS networking staged:** host motherboard is a Wincor Nixdorf D2-CPU with an onboard Intel 82801BA/ICH2 PRO/100 VE NIC (`8086:2449`). Intel ODI driver + ODIPKT + mTCP 2026-10-10 copied to `C:\NET` for use under real DOS (untested). See [dos-networking.md](dos-networking.md).
+- Disk layout: `sda2` = FAT, label `MS-DOS_6`, mounted at `/dos` (C:); `sda4` = ext4 Linux root; `sda3`, `sda5` = further FAT volumes labelled `VOLUME`; `sda1` has no recognised filesystem.
+- **Serial ports:** Linux sees three 16550A UARTs: `ttyS0` = COM1 (0x3F8, IRQ 4), `ttyS1` = COM2 (0x2F8, IRQ 3), `ttyS2` = COM3 (0x3E8, IRQ 4). COM1 is available for the DOS `CTTY` console.
+- **GRUB already has a DOS entry:** `MS-DOS 5.x/6.x/Win3.1 (on /dev/sda2)` (os-prober, chainloads `sda2`, id `osprober-chain-462D-5678`). `GRUB_DEFAULT=0` (Ubuntu). A one-off DOS boot can be done with `sudo grub-reboot 'MS-DOS 5.x/6.x/Win3.1 (on /dev/sda2)' && sudo reboot` (needs `GRUB_DEFAULT=saved` for grub-reboot to work; not changed yet), so the next reboot returns to Linux.
+- **Remote-control plan (agreed in principle):** the DOS console goes to COM1 via `CTTY COM1`, connected with a USB-to-RS232 adapter plus null-modem to a Raspberry Pi (the HomeMixxx `dj-rig` Pi, 192.168.2.232) or the Mac. File transfer goes over the onboard LAN with mTCP (see [dos-networking.md](dos-networking.md)).
+- **Why DOSEMU, not the hardware, is the prime suspect:** only the card's own ports (0x220–0x240) are passed through. The motherboard's 8237 DMA controller ports (0x00–0x0F, page registers 0x81–0x8F, 0xC0–0xDF) are not; DOSEMU emulates its own. `$_irqpassing` is also commented out, so the card's completion interrupt doesn't reach DOS. Port-only operations work; every data transfer fails. This doesn't prove the card and drive are healthy. If real DOS also fails, check the card's DMA/IRQ jumpers against `TCONFIG.SYS`/`TINSTALL`. `TBACKUP` also has an `/ALT` option ("Alternate (No Overlap) DMA Access") worth trying then.
+- **One-off DOS boot set up:** `/etc/default/grub` backed up to `/etc/default/grub.bak-2026-11-29`; `GRUB_DEFAULT=0` → `GRUB_DEFAULT=saved`, `update-grub` run, saved default = `Ubuntu`. To boot DOS once: `sudo grub-reboot 'MS-DOS 5.x/6.x/Win3.1 (on /dev/sda2)' && sudo reboot`. The following boot returns to Ubuntu.
+- **`TAPETEST.BAT`** (repo [`dos/TAPETEST.BAT`](../dos/TAPETEST.BAT), on the host at `C:\TAPETEST\TAPETEST.BAT`): real-DOS test run at the PC's keyboard. Steps: rewind → read first file (DMA read) → optional write of `TEST.BIN` with TBACKUP (asks first) → TDIR → TRESTORE + `FC /B` compare → raw dump → rewind. Output goes to `C:\TAPETEST\S0..S7*.TXT`, which are read from Linux afterwards.
+- **Real DOS test run (18:31–18:35):** booted DOS once via `grub-reboot`, ran `TAPETEST.BAT` at the console. Step 2 (read first file) finished quickly (brief forward, then back) with the same 312-byte dump: BOT + file mark, no blocks. Step 3 `TBACKUP` gave **`Interface Error - DMA Overflow` under real DOS too**, after about a minute of the tape shuttling. `TBACKUP ... TAPE0:/ALT` gave the same. **So DOSEMU isn't the (only) cause.** Note: the Catamount utilities write directly to the screen, so `> file` redirection captures nothing; only `TDUMP`'s own output file and errorlevels were saved.
+- **The utilities' configuration (`TCONFIG.SYS`, edited with `TINSTALL` option 4) was already non-DMA.** `TINSTALL` table as found (backup: `C:\PERTEC\TCONFIG.SYS.bak-2026-11-29`):
+  ```
+  Logical Base  Unit Ctrl DMA  Int  HiSpd  BusEn TDS  Buffering
+  TAPE0:  0220   0    0    0    0    00     00   00   BURST
+  TAPE1:  0240   0    1    5    B    00     00   00   ASYNCH
+  TAPE2:  0280   0    1    5    B    00     00   00   ASYNCH
+  TAPE3:  02A0   0    1    5    B    00     00   00   ASYNCH
+  TAPE4:  02C0   0    1    5    B    00     00   00   BURST
+  TAPE5:  0220   0    0    0    0    00     00   00   BURST
+  TAPE6:  0220   4    0    0    0    00     00   00   BURST
+  TAPE7:  0220   4    0    0    0    00     00   00   BURST
+  Append mode (J): 00
+  ```
+  `TAPE0` uses DMA channel **0 = "Concurrent Program I/O"** (non-DMA) with interrupt 0 (polled). So the "DMA Overflow" error isn't a DMA failure. `TINSTALL`'s tutorial lists "DMA Overflow Errors or Zero Length Record Errors" as symptoms of conflicts or of data arriving faster than it's collected.
+- **`TCONFIG.SYS` layout** (decoded by matching bytes to `TINSTALL`'s table): 8 entries × 8 bytes, then 9 bytes. Entry: `base_lo base_hi unit IRQ (type<<4 | DMA) hispeed_inhibit bus_enable_override tds_select`. Then 1 byte append mode (J), then 8 bytes buffering method per drive (`0x89` = BURST, `0x81` = ASYNCH). `TCONFIG.SYS` is found in the current directory or via `PATH` (`C:\PERTEC\ATC-16-1` is on the PATH in `AUTOEXEC.BAT`).
+- **Settings worth knowing (from `TINSTALL.OVL` tutorial):** DMA 0 = concurrent programmed I/O; DMA **4 = "Pumping" programmed I/O** (non-concurrent, "maximum transfer rate possible with a buffered controller"); 16-bit ATC-16 uses DMA 5–7 and IRQ 3/4/5/7/A/B/C/F, chosen in software (no jumpers). 8-bit ATC-8 uses DMA 1–3 and IRQ 2–7 set by jumpers **and** software. Interrupt level must be 0 for non-DMA. High Speed Inhibit `FF` stops the software requesting the drive's high speed (suggested where the transfer rate is too high). Controller type field: `0`/`1` = ATC-16/ATC-8 (order not yet confirmed; check the card: one edge connector = 8-bit ATC-8, two = 16-bit ATC-16). `TINSTALL` option 2 is a built-in **Tape Drive/Controller Test**.
+- **Change 1:** `TAPE0` DMA channel 0 → **4 (Pumping mode)**, byte 4 of `TCONFIG.SYS` `00`→`04`. Verified in `TINSTALL`.
+- **Pumping mode (DMA 4) write test under DOSEMU (19:34:36):** `TBACKUP` → `Rewinding . . .`, `Beginning Tape Test . . .`, then the same **`TBACKUP Error 2 - Interface Error - DMA Overflow`** (errorlevel ≥ 1). DOSEMU hit the 60 s timeout afterwards. So the error happens in concurrent PIO (DMA 0, real DOS), `/ALT` (real DOS) and pumping PIO (DMA 4, DOSEMU) alike. That points away from the PC's DMA and transfer timing and towards something between the card and the drive (Pertec data cable or connector, controller type setting, or the card's data path). `TAPE0` left at DMA 4 for now.
+- **The card is 8-bit** (one edge connector), so it's an **ATC-8**. DMA (1–3) and IRQ (2–7) must be set by jumpers **and** in `TCONFIG.SYS`; I/O base by jumpers 2^5–2^8 (factory 0x220 = jumpers on 2^6, 2^7, 2^8). Cables were inspected: no visible damage. Unresolved: whether `TAPE0`'s controller type `0` means ATC-8 or ATC-16. `TINSTALL`'s summary strings list ATC-16 before ATC-8 (suggesting 0 = ATC-16, which would be **wrong** for this card), but the factory-looking entries TAPE1–4 pair type 1 with 16-bit-only DMA 5 (suggesting 1 = ATC-16). Confirm from `TINSTALL`'s own summary display.
+- Next boot set to DOS once (`grub-reboot`) for running `TINSTALL` option 2 (Tape Drive/Controller Test) at the console.
+- **`TINSTALL` option 2 (Tape Drive/Controller Test), Brief, real DOS, `TAPE0` = type 0 / DMA 4:** `8 - Interface Error - Zero Length Record`. The tape **kept moving forward** and the drive had to be switched off and reloaded.
+- **Drive front panel:** buttons **LOAD**, **FPT** and **3200**. **FPT (File Protect) is lit whenever a tape is loaded, so the loaded reel has no write-enable ring and is write-protected.** 3200 probably selects 3200 bpi density (unlit = 1600 bpi), so the drive likely supports 1600/3200.
+- **Re-interpretation:** the loaded tape appears to be **blank** (file mark at BOT, then nothing) **and write-protected**. That alone explains the write failures, the "no blocks" reads, the run-on searches forward, and the Zero Length Record / DMA Overflow errors. **The card, cables and drive may be fine.** Next: retest with a write ring fitted (FPT unlit) or with a tape known to hold data.
+- **Controller type confirmed:** setting `TAPE0` to controller type **1** gives `Device not present`, so **type 0 is correct** for this 8-bit card (it's recognised at 0x220 as type 0). Reverted to 0.
+- **Drive photo** ([photos/2026-11-29-drive-front.jpg](photos/2026-11-29-drive-front.jpg)): vertical Qualstar, supply reel at the bottom, take-up reel at the top. Front panel: **LOAD** (lit), **FPT** (lit), **3200** (unlit, so presumably 1600 bpi selected). The user has fitted **SwitchBot** button pushers on LOAD and FPT for remote button presses.
+- **The test tape:** clear plastic reel, **ORWO** (East German) tape, handwritten "3" and a "1" sticker. Red label: *"ORWO … zu verwenden bis 32 FW/mm, Typ 410"*, i.e. "use up to **32 flux changes per mm**". 32 FW/mm ≈ 813 per inch, so the tape is **only rated for 800 bpi NRZI**, not 1600 PE (3200 fci) or 3200 bpi. If it holds data, it was most likely written at **800 bpi NRZI**. A drive that only does 1600/3200 can't read that and would see it as blank or noise, which matches every read result so far. Still to check: does this Qualstar model support 800 NRZI at all (model plate / manual)?
+- **Candidate tape to buy (not owned yet; seen in a listing)** ([photos/2026-11-29-tape-cdc-1600-ebcdic.png](photos/2026-11-29-tape-cdc-1600-ebcdic.png)): **Control Data "Total Service Tape", 6250 Alpha Phi** (certified up to 6250 bpi, so fine at 1600/3200), in a tape-seal belt case. Handwritten label: **"IBM format, EBCDIC, EPD801 + EPD850, 1600 B.P.I"**. A Western, IBM-format tape at **1600 bpi**, the drive's native density with 3200 unlit. Would make an ideal read test. If bought, keep it **without a write ring** (FPT lit) so it can't be overwritten. Read with `TDUMP ... /EBCDIC`.
+- **State after the TINSTALL session (back in Ubuntu, 21:06):** `TCONFIG.SYS` differs from the original backup only in byte 4 (`00`→`04`). So `TAPE0` = type 0, **DMA 4 (Pumping)**, IRQ 0, BURST. Saving in TINSTALL with `U` also rewrote `TDS.DEV` (20:52), which is harmless because `CONFIG.SYS` doesn't load it. GRUB is back to booting Ubuntu by default.
+
+### 2026-12-02
+
+- **Card photo** ([photos/2026-12-02-pertec-card.jpg](photos/2026-12-02-pertec-card.jpg)): an 8-bit ISA card (single edge connector, so ATC-8). It's all through-hole TTL, mostly TI `SN74ALS…`, with several `TIBPAL16L8-25CN` PALs and a crystal oscillator near the top right. There's one large chip with a green label **"R8242J"**, probably the firmware/PAL revision. On the bracket edge is a **50-pin Pertec-side connector** (blue, with screw locks) and three red SIP resistor packs (RP1–RP3) for termination. On the **left edge are two jumper header blocks**, which are presumably the I/O base, DMA (DRQ/DACK) and IRQ jumpers. The photo is too far away to read their positions, so a close-up is needed. There's no visible damage, burn marks or lifted chips.
+- **Card jumpers** ([photos/2026-12-02-pertec-card-jumpers.jpg](photos/2026-12-02-pertec-card-jumpers.jpg)), read from the photo. The silkscreen labels the blocks ADDRESS (2^5–2^8), INTERRUPT (2–7), DACK (1–3) and DRQ (1–3).
+  - **Address:** three jumpers fitted. This is consistent with the factory **0x220**, which the software already detects, since controller type 0 is found and type 1 gives "Device not present". One loose jumper is parked on a separate header above the block.
+  - **INTERRUPT = 2**: the only jumper in that block. On an AT, IRQ2 is wired through to IRQ9.
+  - **DACK = 1.**
+  - **DRQ = probably 1**: the jumper sits at the top of the DRQ block, so it needs confirming.
+  - **Implication:** `TAPE0` is set to DMA 4 (Pumping PIO) and IRQ 0 (polled), so the card's DMA and IRQ jumpers aren't used at the moment and can't explain the errors. To try real DMA under real DOS later, set `TAPE0` to DMA **1** and IRQ **2**, and make sure DACK and DRQ are both on 1. Under DOSEMU, real DMA won't work regardless.
+- **Interface cable** ([photos/2026-12-02-drive-cable-connector.jpg](photos/2026-12-02-drive-cable-connector.jpg)): there is **one cable** between the card and the drive. One end is a 50-pin **D-sub at the card**. The other is a **high-density 50-pin male (SCSI-2 style, with latch clips)** in a grey moulded shell, marked roughly "…2535-001D" (read upside down from the photo, so not certain). There's no second Pertec cable. That's probably by design: the card has only one connector, and `TPOS` rewinds and positions the tape correctly, so the command/status path works over this cable. Still to check: the drive's rear panel (does it have only this one socket, and is it labelled Pertec or SCSI?) and the model plate.
+- **Drive rear** ([photos/2026-12-02-drive-rear.jpg](photos/2026-12-02-drive-rear.jpg), [photos/2026-12-02-drive-rear-connector-label.jpg](photos/2026-12-02-drive-rear-connector-label.jpg)):
+  - **Identity.** The drive is a **Qualstar "MiniStreamer" Magnetic Tape Transport**, made in Canoga Park, California. The model, P/N and S/N on the plate are too small to read from the photo, so a close-up is needed. It's ex-**University of Minnesota**, property number 8608457. It has a power switch, a fuse holder, an IEC inlet (the plate gives 120 V or 230 V and 50/60 Hz) and a fan.
+  - **Interface connection.** The interface cable is **hard-wired**. It goes through a rubber grommet into a covered compartment held by two screws. A label on the cover shows two internal connectors, **J1 and J2** ("PIN 1 END 2 PLACES"), which are the standard two 50-pin Pertec connectors. So this single cable carries **both** Pertec connectors and splits inside the cover. The plug photographed earlier must be the **card (PC) end**, so it's probably a DD-50 rather than SCSI-style. That corrects the previous entry.
+  - **To check:** with the drive powered off, remove the cover and confirm that **both J1 and J2 are plugged in**, fully seated, with pin 1 the right way round. If J2 (data lines) were loose, commands like rewind would still work while data transfers fail. That fits the symptoms just as well as the write-protected tape does.
+- **PC mainboard** ([photos/2026-12-02-pc-mainboard.jpg](photos/2026-12-02-pc-mainboard.jpg)): the PC is a **Wincor Nixdorf** (label "Wincor Nixdorf 1750038771"; other module labels 1750041400, 1750034825, 1750038990). It's probably a BEETLE-family point-of-sale PC.
+  - It has an ITE Super I/O chip and an ISA/PCI riser cage on the left.
+  - The LAN module is labelled **"NETWORK ADDRESS 00 03 56 05 83 5E"** (the onboard NIC's MAC; 00:03:56 is Wincor Nixdorf's prefix). That's useful for a DHCP reservation.
+  - A small module at the bottom is wired by ribbon to a serial port.
+  - **The CMOS battery isn't visible** in this view (found later: see the CMOS battery entry below). It's probably under the riser cage, under the drive bay, or on the underside of a module. Nixdorf boards sometimes use a soldered or wire-lead lithium cell rather than a CR2032 in a holder.
+- **Full mainboard, riser removed** ([photos/2026-12-02-pc-mainboard-full.jpg](photos/2026-12-02-pc-mainboard-full.jpg)):
+  - Chips: Intel chipset, ITE IT8888F (PCI-to-ISA bridge, which is what drives the ISA slot) and an ITE IT87xx Super I/O. There's also a Xilinx CPLD and a Samsung SRAM labelled **NV-RAM**, the POS non-volatile RAM, which is normally battery-backed.
+  - **No CR2032 holder is visible.** Candidates for the CMOS battery: the small metal cylinder lying beside the riser slot, a twisted two-wire lead running from the board towards the left side of the chassis (it may go to a cell mounted on the chassis), or something under the drive bay or power supply.
+- **CMOS battery found** ([photos/2026-12-02-cmos-battery.jpg](photos/2026-12-02-cmos-battery.jpg)): a small **cylindrical lithium cell in a clip-in cradle**, lying horizontally between the riser slot and the Intel **FW82801BA (ICH2)** southbridge. The board's silkscreen marks **"+" at the left end**.
+  - From its proportions (about 12 mm diameter × 11 mm long) it is probably a **CR1/3N (3 V lithium)**. Confirm from the markings once it's out.
+  - It's replaceable with no soldering. Fit the new cell with the same polarity (+ to the left).
+  - Riser label: Wincor Nixdorf 1750082366.

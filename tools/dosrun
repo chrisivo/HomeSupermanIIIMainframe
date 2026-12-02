@@ -1,0 +1,13 @@
+#!/bin/bash
+# Run DOS commands non-interactively under DOSEMU on ubuntu-mainframe.
+# Usage: sudo dosrun 'VER' 'DIR C:\PERTEC'      (each argument is one DOS command line)
+# Commands are written to C:\_DOSRUN.BAT (/dos/_DOSRUN.BAT) so no escaping is needed.
+# Needs C:\EXITEMU.COM (copied from /usr/lib/dosemu/drive_z/dosemu/). DOSEMU exits automatically after the last command. Set DOSRUN_TIMEOUT (seconds, default 120).
+set -euo pipefail
+[ $# -ge 1 ] || { echo "usage: dosrun 'DOS COMMAND' ..." >&2; exit 2; }
+BAT=/dos/_DOSRUN.BAT
+{ for c in "$@"; do printf '%s\r\n' "$c"; done; printf 'C:\\DOS\\CHOICE.COM /C:J /T:J,2 /N >NUL\r\nC:\\EXITEMU.COM\r\n'; } > "$BAT"
+TERM=xterm timeout "${DOSRUN_TIMEOUT:-120}" \
+  script -qfc "dosemu -s dumb -input '          C:\\\\_DOSRUN.BAT\\r'" /dev/null </dev/null 2>&1 \
+  | tr -d '\r' | perl -pe 's/\e\][^\a]*\a//g; s/\e\[(\d*)C/" " x ($1||1)/ge; s/\e\[\d*;?\d*H/\n/g; s/\e\[[0-9;?]*[a-zA-Z]//g; s/\e[()][A-Z0-9]//g'
+rm -f "$BAT"

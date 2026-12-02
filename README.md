@@ -2,7 +2,7 @@
 
 Getting an old Qualstar half-inch 9-track tape drive working again, reading tapes into modern image files, and making the whole setup remotely controllable (including by an AI agent such as Claude).
 
-> **Status:** Not working yet. The host PC's PSU has failed, and the last attempt to read a tape produced data that looked like PC memory rather than tape contents (see [Known issues](#known-issues--diagnosis)).
+> **Status:** Not working yet. The host PC is powered and reachable over SSH again (2026-11-29). The last attempt to read a tape produced data that looked like PC memory rather than tape contents (see [Known issues](#known-issues--diagnosis)). A DOSEMU port conflict has since been found and fixed, and tape commands run cleanly; a read hasn't been retried yet.
 
 ---
 
@@ -29,18 +29,19 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 | Item | Details | Notes |
 |---|---|---|
-| Tape drive | **Qualstar** half-inch 9-track (exact model TBC, e.g. 1052 / 1260 / 34xx) | Check the rear plate / under the top cover for model and supported densities |
-| Interface card | ISA **Pertec** interface card (originally misremembered as "Petamac") | Likely Overland Data (e.g. TX-8 / TC-50) or Qualstar's own card. Note make, model, jumpers (I/O address, IRQ, DMA) |
-| Host PC | Old PC with ISA slots | **PSU currently dead** |
+| Tape drive | **Qualstar MiniStreamer** half-inch 9-track (ex-University of Minnesota, property no. 8608457; exact model number TBC from the rear plate) | Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors, so check both are seated. See [docs/host-and-dosemu.md](docs/host-and-dosemu.md), 2026-12-02 |
+| Interface card | ISA **Pertec** interface card (originally misremembered as "Petamac") | Utilities on the PC are **Catamount Corporation / IDB Corp** ("ATC-16", TPOS v3.2f, 1990), so probably a Catamount card rather than Overland. I/O ports 0x220–0x240. **8-bit ATC-8** (photo: [docs/photos/2026-12-02-pertec-card.jpg](docs/photos/2026-12-02-pertec-card.jpg); chip labelled "R8242J"). Jumpers: address 0x220, **IRQ 2, DACK 1, DRQ 1 (probably)**; see [docs/host-and-dosemu.md](docs/host-and-dosemu.md) findings 2026-12-02 |
+| Host PC | Old PC with ISA slots | Power is OK. The PSU wasn't dead: the **CMOS battery** is flat, so BIOS settings were lost (see Phase 1) |
 | Cabling | Two 50-way Pertec ribbon cables (drive ↔ card) | Easy to swap or reverse — label them |
 | Host OS (previous attempt) | Linux + DOS emulator (DOSEMU) with direct port access to the card | Turned out to be the likely cause of bad reads — see below |
 
 ### Still to acquire (depending on chosen route)
 
 - ATX/AT replacement PSU (or parts to repair the existing one)
-- USB-to-serial adapter (FTDI or PL2303 chip) for a Raspberry Pi
-- **Null-modem** cable/adapter (check whether the PC's COM port is DB9 or DB25)
-- Optional: ISA NIC with a DOS packet driver (3Com 3C509 or NE2000 clone)
+- USB-to-serial adapter: **ordered 2026-11-29**, UGREEN USB to RS232 DB9 (PL2303, 1 m, male DB9). It's wired straight-through. Its "null modem via software" claim is wrong: software can't swap the TX/RX wires.
+- **Null-modem**: StarTech **NM9FF** (DB9 female–female null-modem adapter) chosen 2026-11-29. It goes between the UGREEN cable and the PC's COM1. The total reach is then the UGREEN's 1 m; add a straight-through DB9 M–F extension if more is needed. Check that the PC's COM1 is a male DB9 (usual) rather than DB25.
+- **CMOS battery**: **CR1/3N** 3 V lithium (e.g. Eunicell), chosen 2026-12-02 for the Wincor Nixdorf board. Check the old cell's markings first. Don't buy **2CR1/3N / 2L76**, which is a 6 V double-height cell.
+- ~~Optional: ISA NIC with a DOS packet driver~~: not needed. The onboard Intel PRO/100 VE has DOS drivers (see [docs/dos-networking.md](docs/dos-networking.md))
 - Optional: STM32F4VE board + PCB for the microcontroller Pertec controller (Phase 6)
 
 ---
@@ -71,11 +72,20 @@ DOSEMU passes **I/O port** access through to the hardware (so commands work), bu
 
 **Conclusion:** the drive and card may well be fine. Test under **real DOS** before assuming a hardware fault.
 
+### Update 2026-11-29 (later): the test tape is write-protected and probably blank
+The drive's **FPT (File Protect)** light is on, so the loaded reel has no write ring. The reel also appears blank after a file mark at BOT. All the read/write errors below (DMA Overflow, Zero Length Record, run-on searches) are consistent with that, and the `TAPE0` configuration turned out to be non-DMA already. So the hardware may be fine. Retest with a write ring fitted or a tape known to hold data. Details: [docs/host-and-dosemu.md](docs/host-and-dosemu.md).
+
+### Confirmed 2026-11-29: DMA fails under DOSEMU
+With DOSEMU set up correctly, the card's own backup utility reported **`TBACKUP Error 2 - Interface Error - DMA Overflow`** on its initial tape test. Positioning commands (rewind, skip) work, but data transfers don't. This confirms the diagnosis above. **Phase 2 (real DOS) is now the required next step.** Details: [docs/host-and-dosemu.md](docs/host-and-dosemu.md).
+
+### DOSEMU Sound Blaster port conflict (found 2026-11-29)
+DOSEMU's emulated Sound Blaster defaulted to port **0x220** (IRQ 5, DMA 1), the same ports passed through to the Pertec card, and every boot logged `conflicting devices: SB Emulation & std port io for port 0x220`. This may have contributed to the bad reads. Sound emulation is now off and moved to 0x280; after the change, `TPOS TAPE0: /BOT` ran cleanly under DOSEMU. Details: [docs/host-and-dosemu.md](docs/host-and-dosemu.md).
+
 ### Other things to rule out
 - DMA/IRQ **jumper settings** on the card don't match what the software is told.
 - A **DMA channel conflict** with another device (sound card, ECP parallel port). Check the BIOS.
 - **Pertec cables** swapped or reversed.
-- **Power quality:** the PSU failed afterwards, so it may have been producing bad voltages before it died. Check the rails and old electrolytic capacitors.
+- **Power quality:** the PSU was thought to have failed afterwards, but that turned out to be a flat CMOS battery (2026-11-29). Checking the rails and old electrolytic capacitors is still worthwhile.
 - **Density mismatch:** many small Qualstars (e.g. the 1052) only read **1600 bpi PE**. Tapes written at 800 or 6250 bpi can't be read on such a drive (you'd see errors, not memory dumps).
 
 ---
@@ -97,6 +107,8 @@ Phases 1–2 answer the key question: *does the drive actually read?* Everything
 
 ## Phase 1 – Restore power
 
+- [x] ~~PSU failure~~: not a PSU fault (2026-11-29). The **CMOS battery** had died, so the BIOS forgot its settings, including power-on after mains is restored. The PC just needs its **power button pressed** after the mains is switched on.
+- [ ] Replace the CMOS battery (typically a CR2032), then re-enter the BIOS settings: power-on after AC loss, plus any IRQ/DMA reservations for the Pertec card and parallel-port mode (see Phase 2 checklist). The lost settings may differ from those in place during the earlier bad-read attempts.
 - [ ] Identify the PSU type (AT vs ATX, connectors used, any extra supply to the card).
 - [ ] Either repair it (fuse, capacitors, standby circuit) or fit a replacement.
 - [ ] Before connecting the motherboard, check the rails with a multimeter: +5V, +12V, −12V (and −5V on older boards; some ISA cards use it).
@@ -113,7 +125,7 @@ Goal: run the vendor tape utility **natively**, without Linux or an emulator.
 - Boot DOS from a floppy or a USB stick (if the BIOS supports it).
 
 ### Checklist
-- [ ] Record the card's jumper settings: I/O base, IRQ, DMA channel.
+- [x] Record the card's jumper settings: I/O base 0x220, IRQ 2, DACK 1 / DRQ 1 (2026-12-02).
 - [ ] Check the BIOS for conflicts on that IRQ/DMA (disable unused sound/parallel-port DMA).
 - [ ] Install the vendor utility and configure it with the matching settings.
 - [ ] Load a known-good tape and **read one block**.
@@ -313,13 +325,22 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 ## Open questions / TODO
 
 - [ ] Exact Qualstar model and supported densities
-- [ ] Exact ISA card make/model, jumper settings, and which utility/driver version is on the PC
+- [ ] Exact ISA card make/model and jumper settings (utilities identified: Catamount TPOS v3.2f, `C:\PERTEC\ATC-16-1`)
+- [x] Retry a tape read under DOSEMU after the SB fix (2026-11-29): clean result, no garbage, but no data blocks before the first file mark. See docs/host-and-dosemu.md
+- [ ] Find out why no blocks were read: tape density vs drive, known-good tape
 - [ ] Do the vendor utilities have command-line (non-full-screen) tools usable over `CTTY`?
-- [ ] Densities and origin of the tapes to be read
-- [ ] PSU type and failure cause
+- [ ] Densities and origin of the tapes to be read. The test reel ("3") is **ORWO Typ 410**, rated *bis 32 FW/mm* (≈ 800 bpi NRZI only), so it's probably 800 bpi data from an East German system. Can this drive read 800 NRZI? The front panel only offers 3200 (vs presumably 1600)
+- [ ] Get write-enable rings (FPT light on = no ring) and a 1600/3200-rated scratch tape for a proper write/read test
+- [x] ~~PSU type and failure cause~~: not a PSU fault, flat CMOS battery (2026-11-29)
+- [ ] Replace CMOS battery and restore BIOS settings
 - [ ] Decide: DOS PC route (Phases 2–5) vs microcontroller route (Phase 6), or both
 
 ---
+
+## Further docs
+
+- [docs/host-and-dosemu.md](docs/host-and-dosemu.md): remote access to the host PC, DOSEMU setup, the `dosrun` helper, and a dated findings log.
+- [docs/dos-networking.md](docs/dos-networking.md): onboard LAN (Intel PRO/100 VE) under real DOS, using the ODI driver + ODIPKT + mTCP. Staged in `C:\NET`, untested.
 
 ## Suggested repo layout
 

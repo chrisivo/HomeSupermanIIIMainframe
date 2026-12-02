@@ -1,0 +1,11 @@
+@ECHO OFF
+REM Start networking under real DOS: Intel ODI driver -> ODIPKT packet shim -> mTCP (DHCP).
+REM Onboard NIC: Intel 82801BA/ICH2 PRO/100 VE (PCI 8086:2449).
+C:
+CD \NET
+LSL.COM
+E100BODI.COM
+ODIPKT.COM 0 0x60
+SET MTCPCFG=C:\NET\MTCP.CFG
+C:\NET\MTCP\DHCP.EXE
+CD \
