@@ -40,7 +40,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 - ATX/AT replacement PSU (or parts to repair the existing one)
 - USB-to-serial adapter: **ordered 2026-11-29**, UGREEN USB to RS232 DB9 (PL2303, 1 m, male DB9). It's wired straight-through. Its "null modem via software" claim is wrong: software can't swap the TX/RX wires.
 - **Null-modem**: StarTech **NM9FF** (DB9 female–female null-modem adapter) chosen 2026-11-29. It goes between the UGREEN cable and the PC's COM1. The total reach is then the UGREEN's 1 m; add a straight-through DB9 M–F extension if more is needed. Check that the PC's COM1 is a male DB9 (usual) rather than DB25.
-- **CMOS battery**: **CR1/3N** 3 V lithium (e.g. Eunicell), chosen 2026-12-02 for the Wincor Nixdorf board. Check the old cell's markings first. Don't buy **2CR1/3N / 2L76**, which is a 6 V double-height cell.
+- **CMOS battery**: **CR1/3N** 3 V lithium (e.g. Eunicell), chosen 2026-12-02 for the Wincor Nixdorf board. Type confirmed by Wincor Nixdorf BEETLE manuals. Don't buy **2CR1/3N / 2L76**, which is a 6 V double-height cell.
 - ~~Optional: ISA NIC with a DOS packet driver~~: not needed. The onboard Intel PRO/100 VE has DOS drivers (see [docs/dos-networking.md](docs/dos-networking.md))
 - Optional: STM32F4VE board + PCB for the microcontroller Pertec controller (Phase 6)
 
