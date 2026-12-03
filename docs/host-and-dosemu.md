@@ -150,3 +150,20 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - From its proportions (about 12 mm diameter × 11 mm long) it is a **CR1/3N (3 V lithium, non-rechargeable)**. This is **confirmed by Wincor Nixdorf BEETLE manuals** ("small battery type CR 1/3N (size: length 10.5mm, diameter 11.5mm)"; manualslib.com BEETLE user manual, "Changing the CPU battery"). The manuals say to replace it every ~5 years, observe polarity, and reset the setup parameters afterwards. A forum report says some new cells arrive weak (~2.4 V), so measure a new cell before fitting it.
   - It's replaceable with no soldering. Fit the new cell with the same polarity (+ to the left).
   - Riser label: Wincor Nixdorf 1750082366.
+
+### 2026-12-03
+
+- **CMOS battery replaced** with a CR1/3N, and the BIOS reconfigured by the user. Checked over SSH from Linux, booted 16:04:
+  - `/proc/driver/rtc` reports `batt_status: okay`, which is the CMOS "valid RAM and time" bit.
+  - At boot, though, the RTC read **1998-01-01 00:06** (the kernel logged "Persistent clock returned invalid value! Check your CMOS/BIOS settings"). So the date and time **weren't set** in the BIOS. The clock had just been counting from the reset default, which is consistent with a fresh battery plus about 6 minutes in BIOS setup.
+  - `systemd-timesyncd` then synced the time over NTP, and the kernel wrote it back to the RTC. The RTC now reads the correct time (UTC; `RTC in local TZ: no`).
+  - **To prove the battery holds:** switch off at the mains for a while, boot, and check that `dmesg | grep "RTC time"` shows the real date rather than 1998.
+- **Pertec card presence check** (card reinserted, drive cable unplugged). Read ISA I/O ports 0x200–0x25F from Linux via `/dev/port` (reads only):
+  ```
+  200: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  210: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  220: FF FF FF 00 FF FF 02 FF 22 F0 FF FF FF FF F0 22
+  230: FF FF FF 00 FF FF 02 FF 22 F0 FF FF FF FF F0 22
+  240: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  ```
+  Empty ISA space reads `FF`. The card **answers at 0x220**, and its 16 registers are mirrored at 0x230 because address bit 4 isn't decoded. Nothing else responds nearby. So the card is seated, powered and decoding its jumpered address of 0x220. Nothing in Linux claims these ports (`/proc/ioports` has no entries there).
