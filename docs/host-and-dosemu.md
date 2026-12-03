@@ -168,3 +168,9 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   ```
   Empty ISA space reads `FF`. The card **answers at 0x220**, and its 16 registers are mirrored at 0x230 because address bit 4 isn't decoded. Nothing else responds nearby. So the card is seated, powered and decoding its jumpered address of 0x220. Nothing in Linux claims these ports (`/proc/ioports` has no entries there).
 - **Battery confirmed holding (16:27):** after being shut down, moved and powered back on, the kernel read `RTC time: 16:27:03, date: 12/03/26` at boot. That's the correct time, not the 1998 default, so the new CR1/3N is keeping the clock running while the PC is off.
+- **GRUB forced to 1024×768 for a VGA-to-HDMI adapter** (the adapter showed no picture). The onboard graphics is an Intel 82815. GRUB had `GRUB_TERMINAL=console`, which is 720×400 VGA text mode, and many cheap VGA-to-HDMI adapters can't lock onto that. Changes to `/etc/default/grub` (backup at `/etc/default/grub.bak-2026-12-03`), followed by `update-grub`:
+  - `GRUB_TERMINAL=console` commented out, so GRUB uses `gfxterm`
+  - `GRUB_GFXMODE=1024x768x16,1024x768,auto`
+  - `GRUB_GFXPAYLOAD_LINUX=keep`, so the Linux console stays at 1024×768 (VESA framebuffer)
+  - This doesn't affect BIOS POST or real DOS, which still use 720×400 text mode, so the adapter may show nothing there.
+  - To undo: `sudo cp /etc/default/grub.bak-2026-12-03 /etc/default/grub && sudo update-grub`.
