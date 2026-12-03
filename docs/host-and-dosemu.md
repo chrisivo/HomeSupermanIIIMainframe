@@ -174,3 +174,4 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - `GRUB_GFXPAYLOAD_LINUX=keep`, so the Linux console stays at 1024×768 (VESA framebuffer)
   - This doesn't affect BIOS POST or real DOS, which still use 720×400 text mode, so the adapter may show nothing there.
   - To undo: `sudo cp /etc/default/grub.bak-2026-12-03 /etc/default/grub && sudo update-grub`.
+  - **Result after reboot (16:32):** the host booted fine. Linux reports framebuffer `EFI VGA` at **640×480×1** (`efifb: framebuffer at 0xa0000 … mode is 640x480x1`). So GRUB did **not** get 1024×768 from the 82815's VESA BIOS; `auto` fell back to standard VGA mode 0x12 (640×480, 16 colours). That's still a graphics mode rather than 720×400 text, which may be enough for the adapter. Waiting on what the screen shows. If a VESA mode is needed, try `GRUB_GFXMODE=1024x768x8` or `800x600`, or check `videoinfo` at the GRUB command line (press `c`).
