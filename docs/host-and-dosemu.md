@@ -184,3 +184,19 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - Pi → BEETLE: `HELLO FROM PI 16:42:46\r\n` received intact.
     - BEETLE → Pi: `HELLO FROM BEETLE 16:42:57\r\n` received intact.
     - **TX/RX are crossed correctly in both directions.** Mixxx wasn't running during the test.
+- **Real DOS driven over COM1 from the Pi, round trip working (16:44–16:47).** Changes on the DOS drive (`/dos`):
+  - **`AUTOEXEC.BAT`** (backup `/dos/AUTOEXEC.BAT.bak-2026-12-03`; copy in repo `dos/AUTOEXEC.BAT`): three lines appended. Each is gated on the flag file **`C:\SERIAL.ON`**:
+    ```
+    IF EXIST C:\SERIAL.ON MODE COM1:9600,N,8,1
+    IF EXIST C:\SERIAL.ON ECHO DOS ready on COM1 - type REBOOT to return to Ubuntu >COM1
+    IF EXIST C:\SERIAL.ON CTTY COM1
+    ```
+    To get the local keyboard and screen console back, delete `/dos/SERIAL.ON` from Linux. While `CTTY COM1` is active, the PC's own keyboard doesn't work in DOS, but power-cycling always returns to Ubuntu.
+  - **`C:\REBOOT.COM`** (26 bytes, also in repo `dos/REBOOT.COM`): an ICH2 hard reset via port `0xCF9` (value 6). If that fails it falls back to a keyboard-controller reset (`0xFE` → port `0x64`), then a warm-boot jump to `FFFF:0000`. The CF9 reset worked.
+  - **Procedure:**
+    1. On the Pi, start a logger: `stty -F /dev/ttyUSB0 9600 cs8 -cstopb -parenb raw -echo -crtscts clocal; nohup sh -c "exec cat /dev/ttyUSB0 >> /tmp/dos-serial.log" &`.
+    2. On the BEETLE: `sudo grub-reboot 'MS-DOS 5.x/6.x/Win3.1 (on /dev/sda2)' && sudo reboot`.
+    3. About 40 s later the banner arrives in the log. Send commands with `printf 'CMD\r' > /dev/ttyUSB0` and read them back from the log.
+    4. `REBOOT` resets the PC. GRUB's one-shot entry has been used up, so it boots Ubuntu, with SSH back in about 60 s.
+  - **Tested:** `VER` returned `MS-DOS Version 6.22`, and `DIR C:\PERTEC\ATC-16-1 /W` listed 26 files. Then `REBOOT` brought Ubuntu back up (`next_entry` empty, `saved_entry=Ubuntu`). The output is CP850 German, so umlauts arrive as single high bytes.
+  - **Limitation:** the Catamount utilities write straight to video memory, so their screen output **won't appear over serial**. Use their output files and errorlevels instead (e.g. `TDUMP ... C:\OUT.TXT`, then `TYPE C:\OUT.TXT`, or `IF ERRORLEVEL`).
