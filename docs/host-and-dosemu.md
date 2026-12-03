@@ -167,3 +167,4 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   240: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
   ```
   Empty ISA space reads `FF`. The card **answers at 0x220**, and its 16 registers are mirrored at 0x230 because address bit 4 isn't decoded. Nothing else responds nearby. So the card is seated, powered and decoding its jumpered address of 0x220. Nothing in Linux claims these ports (`/proc/ioports` has no entries there).
+- **Battery confirmed holding (16:27):** after being shut down, moved and powered back on, the kernel read `RTC time: 16:27:03, date: 12/03/26` at boot. That's the correct time, not the 1998 default, so the new CR1/3N is keeping the clock running while the PC is off.
