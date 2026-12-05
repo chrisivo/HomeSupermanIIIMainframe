@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Boot the BEETLE into MS-DOS, run commands over COM1, then reboot it back to Ubuntu.
+
+Runs on the Pi (holds the USB-serial port). Usage:
+    dos-session 'VER' 'DIR C:\\PERTEC'
+Options (env): DOS_PORT (/dev/ttyUSB0), DOS_HOST (chris@192.168.2.146),
+DOS_KEY (~/.ssh/id_ed25519_beetle), DOS_CMD_TIMEOUT (60 s per command).
+The transcript goes to stdout and to ~/dos-sessions/<timestamp>.log.
+Exit code 0 on success, 1 on any timeout or error (the BEETLE is still sent REBOOT).
+"""
+import os, re, select, subprocess, sys, termios, time
+
+PORT = os.environ.get("DOS_PORT", "/dev/ttyUSB0")
+HOST = os.environ.get("DOS_HOST", "chris@192.168.2.146")
+KEY = os.path.expanduser(os.environ.get("DOS_KEY", "~/.ssh/id_ed25519_beetle"))
+CMD_TIMEOUT = float(os.environ.get("DOS_CMD_TIMEOUT", "60"))
+PROMPT = re.compile(rb"\r\n[A-Z]:\\[^>\r\n]*>$")
+BANNER = b"DOS ready on COM1"
+
+logdir = os.path.expanduser("~/dos-sessions"); os.makedirs(logdir, exist_ok=True)
+logf = open(os.path.join(logdir, time.strftime("%Y%m%d-%H%M%S.log")), "w")
+
+def log(msg):
+    line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True); logf.write(line + "\n"); logf.flush()
+
+def ssh(cmd, timeout=20):
+    return subprocess.run(["ssh", "-i", KEY, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+                           "-o", "IdentitiesOnly=yes", HOST, cmd],
+                          capture_output=True, text=True, timeout=timeout)
+
+def open_port():
+    fd = os.open(PORT, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    a = termios.tcgetattr(fd)
+    a[0] = 0; a[1] = 0                                   # iflag, oflag: raw
+    a[2] = termios.CS8 | termios.CREAD | termios.CLOCAL  # 8N1, no flow control
+    a[3] = 0                                             # lflag: raw, no echo
+    a[4] = a[5] = termios.B9600
+    a[6][termios.VMIN] = 0; a[6][termios.VTIME] = 0
+    termios.tcsetattr(fd, termios.TCSANOW, a); termios.tcflush(fd, termios.TCIOFLUSH)
+    return fd
+
+def read_until(fd, pred, timeout):
+    buf, end = b"", time.time() + timeout
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.5)
+        if r:
+            buf += os.read(fd, 4096)
+            if pred(buf):
+                return buf, True
+    return buf, False
+
+def show(b):
+    text = b.decode("cp850", "replace").replace("\r", "")
+    print(text, end="" if text.endswith("\n") else "\n", flush=True); logf.write(text + "\n")
+
+def wait_linux(timeout=240):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            if ssh("ping", timeout=10).stdout.strip() == "pong":
+                return True
+        except subprocess.TimeoutExpired:
+            pass
+        time.sleep(5)
+    return False
+
+def main(cmds):
+    ok = True
+    fd = open_port()
+    log(f"checking Linux is up on {HOST}")
+    if not wait_linux(30):
+        log("BEETLE not reachable over SSH; aborting"); return 1
+    log("rebooting BEETLE into DOS")
+    r = ssh("boot-dos")
+    if r.returncode not in (0, 255):          # 255 = connection dropped by the reboot
+        log(f"boot-dos failed: {r.stderr.strip()}"); return 1
+    t0 = time.time()
+    buf, got = read_until(fd, lambda b: BANNER in b and PROMPT.search(b), 240)
+    if not got:
+        show(buf); log("no DOS prompt within 240 s (power-cycle returns it to Ubuntu)"); return 1
+    show(buf); log(f"DOS ready after {time.time() - t0:.0f} s")
+    for c in cmds:
+        log(f"> {c}")
+        os.write(fd, c.encode("cp850") + b"\r")
+        buf, got = read_until(fd, lambda b: PROMPT.search(b), CMD_TIMEOUT)
+        show(buf)
+        if not got:
+            log(f"no prompt after {CMD_TIMEOUT:.0f} s; stopping"); ok = False; break
+    log("sending REBOOT")
+    os.write(fd, b"REBOOT\r"); time.sleep(2)
+    t1 = time.time()
+    if wait_linux(240):
+        log(f"Ubuntu back after {time.time() - t1:.0f} s")
+    else:
+        log("Ubuntu did not come back within 240 s"); ok = False
+    os.close(fd)
+    return 0 if ok else 1
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print(__doc__); sys.exit(2)
+    sys.exit(main(sys.argv[1:]))

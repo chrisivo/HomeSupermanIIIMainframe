@@ -180,7 +180,14 @@ IF EXIST C:\SERIAL.ON CTTY COM1
 - Delete `C:\SERIAL.ON` (from Linux: `/dos/SERIAL.ON`) to get the local keyboard and screen console back. While CTTY is active the PC's own keyboard does nothing at the DOS prompt; power-cycling always returns to Ubuntu.
 - `C:\REBOOT.COM` ([`dos/REBOOT.COM`](dos/REBOOT.COM), 26 bytes) resets the PC (ICH2 port 0xCF9, with keyboard-controller and warm-boot fallbacks).
 
-### Full cycle (as tested)
+### One-command automation (2026-12-05)
+From the Pi, or from any machine via `ssh chris@192.168.2.232 ...`:
+```bash
+dos-session 'VER' 'DIR C:\PERTEC\ATC-16-1' 'MEM'
+```
+This boots the BEETLE into DOS, runs each command over COM1 (waiting for the `C:\>` prompt), prints the output, sends `REBOOT` and waits for Ubuntu. It takes about 2¼ minutes and the exit code is 0 on success. Logs go to `~/dos-sessions/` on the Pi. See [`tools/dos-session`](tools/dos-session). The Pi triggers the DOS boot with a restricted SSH key that can only run [`tools/dos-cycle-ssh`](tools/dos-cycle-ssh) (`ping` / `boot-dos`).
+
+### Manual cycle (as first tested)
 ```bash
 # On the Pi: log everything DOS sends
 stty -F /dev/ttyUSB0 9600 cs8 -cstopb -parenb raw -echo -crtscts clocal

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Forced command for the Pi's restricted SSH key on the BEETLE (see authorized_keys).
+# Allows only: "boot-dos" (reboot into MS-DOS once) and "ping".
+case "$SSH_ORIGINAL_COMMAND" in
+  ping) echo pong ;;
+  boot-dos)
+    sudo -n grub-reboot 'MS-DOS 5.x/6.x/Win3.1 (on /dev/sda2)' || exit 1
+    [ -e /dos/SERIAL.ON ] || { echo "C:\\SERIAL.ON missing: DOS would not use COM1" >&2; exit 1; }
+    echo "rebooting into DOS"
+    sudo -n systemctl reboot ;;
+  *) echo "not allowed: $SSH_ORIGINAL_COMMAND" >&2; exit 1 ;;
+esac

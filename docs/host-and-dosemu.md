@@ -217,3 +217,16 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - **Result, confirmed by the user:** BIOS screen, then the GRUB menu (640×480), then about 15–20 s of blank while the kernel is in text mode, then the login prompt once `vga16fb` loads (~19 s).
   - **Limitation:** real DOS uses 720×400 text, so it won't show on this converter. Drive DOS over COM1, or use the VGA monitor for DOS-screen work (e.g. `TINSTALL`).
   - **To undo:** restore `/etc/default/grub.bak-2026-12-05` (menu and no-splash only) or `.bak-2026-12-05b`, run `update-grub`, and delete `/etc/modules-load.d/vga16fb.conf`.
+- **Fully automated DOS session, triggered from Linux on the Pi (13:04–13:06).** One command: `ssh chris@192.168.2.232 'dos-session "VER" "DIR C:\PERTEC\ATC-16-1\T*.COM" "MEM"'`. Exit code 0.
+  - Timeline: DOS ready **46 s** after the trigger; all three commands returned within a second; `REBOOT` brought Ubuntu back on SSH after **78 s**. Total about 2¼ minutes.
+  - **[`tools/dos-session`](../tools/dos-session)** is installed on the Pi at `/usr/local/bin/dos-session`. It's Python 3, standard library only, with raw termios at 9600 8N1 on `/dev/ttyUSB0`. Steps:
+    1. Check the BEETLE is up.
+    2. Run `boot-dos` over SSH.
+    3. Wait for the `DOS ready on COM1` banner and the `C:\>` prompt.
+    4. Send each command and wait for the prompt again (`DOS_CMD_TIMEOUT`, default 60 s).
+    5. Send `REBOOT` and wait for Ubuntu.
+    
+    The transcript is printed and also saved to `~/dos-sessions/<timestamp>.log` on the Pi. Output is decoded as CP850.
+  - **Restricted key:** the Pi has `~/.ssh/id_ed25519_beetle`, added to the BEETLE's `~chris/.ssh/authorized_keys` (backup `authorized_keys.bak-2026-12-05`) as `restrict,command="/usr/local/bin/dos-cycle-ssh"`. **[`tools/dos-cycle-ssh`](../tools/dos-cycle-ssh)** allows only `ping` and `boot-dos` (`grub-reboot` DOS + reboot, which also checks that `C:\SERIAL.ON` exists). Anything else is refused; verified with `id; ls /`.
+  - **On screen during the cycle** (HDMI converter): BIOS, then nothing for DOS (720×400 text, and the console is on COM1 anyway), then BIOS again on the way back. The user didn't see the GRUB menu on the DOS-bound boot. Possibly the converter takes a few seconds to sync after the mode change, which uses up the 5 s menu. Not investigated; it doesn't affect the automation.
+  - Mixxx was running on the Pi throughout. The script only uses the serial port and SSH.
