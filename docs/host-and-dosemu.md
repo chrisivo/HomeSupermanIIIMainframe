@@ -200,3 +200,10 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     4. `REBOOT` resets the PC. GRUB's one-shot entry has been used up, so it boots Ubuntu, with SSH back in about 60 s.
   - **Tested:** `VER` returned `MS-DOS Version 6.22`, and `DIR C:\PERTEC\ATC-16-1 /W` listed 26 files. Then `REBOOT` brought Ubuntu back up (`next_entry` empty, `saved_entry=Ubuntu`). The output is CP850 German, so umlauts arrive as single high bytes.
   - **Limitation:** the Catamount utilities write straight to video memory, so their screen output **won't appear over serial**. Use their output files and errorlevels instead (e.g. `TDUMP ... C:\OUT.TXT`, then `TYPE C:\OUT.TXT`, or `IF ERRORLEVEL`).
+
+### 2026-12-05
+
+- **New VGA-to-HDMI converter fitted.** The BIOS POST screen now shows, but after POST the screen stayed blank, even though Linux booted fine (SSH up). Two causes:
+  - GRUB was set to `GRUB_TIMEOUT_STYLE=hidden` (blank 10 s wait).
+  - Linux booted with `quiet splash` (Plymouth plus `vt.handoff=1`). No display manager runs: `lightdm` is installed but static and inactive, there's no `display-manager.service`, and the default target is `graphical.target`. So the splash never handed over, and the tty1 text login wasn't visible.
+- **Fix:** `/etc/default/grub` (backup `/etc/default/grub.bak-2026-12-05`) changed to `GRUB_TIMEOUT_STYLE=menu`, `GRUB_TIMEOUT=5` and `GRUB_CMDLINE_LINUX_DEFAULT=""`, then `update-grub` run. GRUB stays in text mode (`GRUB_TERMINAL=console`), the same 720×400 mode as POST, which the converter displays.
