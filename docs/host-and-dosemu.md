@@ -207,3 +207,13 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - GRUB was set to `GRUB_TIMEOUT_STYLE=hidden` (blank 10 s wait).
   - Linux booted with `quiet splash` (Plymouth plus `vt.handoff=1`). No display manager runs: `lightdm` is installed but static and inactive, there's no `display-manager.service`, and the default target is `graphical.target`. So the splash never handed over, and the tty1 text login wasn't visible.
 - **Fix:** `/etc/default/grub` (backup `/etc/default/grub.bak-2026-12-05`) changed to `GRUB_TIMEOUT_STYLE=menu`, `GRUB_TIMEOUT=5` and `GRUB_CMDLINE_LINUX_DEFAULT=""`, then `update-grub` run. GRUB stays in text mode (`GRUB_TERMINAL=console`), the same 720×400 mode as POST, which the converter displays.
+- **The new converter can't display 720×400 text mode.** That mode (VGA text, 70 Hz) is used by GRUB's console, the Linux text console and DOS.
+  - Evidence: after POST the converter kept its signal but showed black. Meanwhile VGA registers were normal (MISC `0x67`, SEQ1 `0x00`, attribute PAS set, CRTC sync on), the palette was normal, and the text was present in `0xB8000`.
+  - The BIOS POST screen does show, so it's presumably in a graphics mode.
+  - Loading **`vga16fb`** (640×480 at 60 Hz, 16 colours, 80×30 console) made the console appear immediately.
+- **Made permanent:**
+  - `/etc/modules-load.d/vga16fb.conf` contains `vga16fb`. It isn't blacklisted; `blacklist-framebuffer.conf` doesn't list it.
+  - `/etc/default/grub` (backup `/etc/default/grub.bak-2026-12-05b`): `GRUB_TERMINAL=console` commented out (so gfxterm is used), `GRUB_GFXMODE=640x480`, `GRUB_GFXPAYLOAD_LINUX=text`. Then `update-grub`.
+  - **Result, confirmed by the user:** BIOS screen, then the GRUB menu (640×480), then about 15–20 s of blank while the kernel is in text mode, then the login prompt once `vga16fb` loads (~19 s).
+  - **Limitation:** real DOS uses 720×400 text, so it won't show on this converter. Drive DOS over COM1, or use the VGA monitor for DOS-screen work (e.g. `TINSTALL`).
+  - **To undo:** restore `/etc/default/grub.bak-2026-12-05` (menu and no-splash only) or `.bak-2026-12-05b`, run `update-grub`, and delete `/etc/modules-load.d/vga16fb.conf`.

@@ -43,7 +43,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
    - a **scratch tape rated for 1600 bpi or higher, with a write ring fitted** (the FPT light must go out), for a write/read round trip; or
    - a **known 1600 bpi data tape**, such as the CDC "IBM format, EBCDIC, 1600 BPI" reel, which is a candidate to buy. Keep it *without* a ring so it can't be overwritten.
 4. **Run the tape tests under real DOS over COM1** (see [Phase 3](#phase-3--remote-control-over-serial)), with someone standing by at the drive.
-5. **Buy an active, USB-powered VGA-to-HDMI converter** if the BEETLE needs to use an HDMI screen. The unpowered Amazon Basics cable doesn't work; use the VGA monitor meanwhile.
+5. ~~Buy an active VGA-to-HDMI converter~~: fitted 2026-12-05. GRUB and the Linux console work on it (640×480); DOS doesn't (720×400 text).
 6. Test the DOS network stack (onboard NIC + mTCP) for moving tape images off the machine.
 
 ---
@@ -57,12 +57,12 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 | Host PC | **Wincor Nixdorf BEETLE** point-of-sale PC (Intel 815 / ICH2, IT8888F PCI-to-ISA bridge, ISA/PCI riser) | `ubuntu-mainframe`, 192.168.2.146. Ubuntu 18.04 + MS-DOS 6.22 (dual boot via GRUB). CMOS battery (**CR1/3N**) replaced 2026-12-03 and holding time. Onboard Intel PRO/100 VE NIC, MAC 00:03:56:05:83:5E. COM1 = ttyS0 (0x3F8, IRQ 4). Onboard VGA (82815). [Board](docs/photos/2026-12-02-pc-mainboard-full.jpg), [battery](docs/photos/2026-12-02-cmos-battery.jpg) |
 | Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. J1/J2 seating inside the drive not yet checked |
 | Serial console | Raspberry Pi (`dj-rig`, 192.168.2.232, also the Mixxx DJ rig) → UGREEN USB-RS232 (PL2303) → StarTech NM9FF null-modem → BEETLE COM1 | Working both ways at 9600 8N1 (2026-12-03) |
-| Display | VGA monitor works | The unpowered Amazon Basics VGA-to-HDMI cable doesn't work (needs an active converter) |
+| Display | VGA monitor, or HDMI via an active VGA-to-HDMI converter (fitted 2026-12-05) | The converter can't show 720×400 text mode, so GRUB runs at 640×480 and Linux loads `vga16fb` (640×480 console). **Real DOS doesn't show on the converter**; use COM1 or the VGA monitor |
 
 ### Still to acquire
 
 - **Tape:** a 1600+ bpi scratch tape with a **write ring**, and/or a known 1600 bpi data tape (CDC EBCDIC reel is a candidate).
-- **Active VGA-to-HDMI converter** with USB power, ideally one that handles 720×400 text mode (BIOS/DOS screens). Optional.
+- ~~Active VGA-to-HDMI converter~~: fitted 2026-12-05 (doesn't do 720×400 text; worked around for Linux).
 - Optional: STM32F4VE board + PCB for the microcontroller Pertec controller (Phase 6).
 - ~~USB-to-serial adapter~~: UGREEN PL2303 cable, received and working. ~~Null-modem~~: StarTech NM9FF, received and working.
 - ~~CMOS battery~~: CR1/3N fitted 2026-12-03 (type confirmed by Wincor Nixdorf BEETLE manuals; *not* the 6 V 2CR1/3N).
