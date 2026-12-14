@@ -240,3 +240,9 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
 - **DOS made visible on the HDMI screen: `C:\VGA480.COM`** ([`dos/VGA480.COM`](../dos/VGA480.COM), 90 bytes) reprograms the current text mode to the timing above: 8-dot characters, 640×480 @ 60 Hz, still 80×25 in use with the bottom 5 rows unused. It's called on line 2 of `AUTOEXEC.BAT` (backup `/dos/AUTOEXEC.BAT.bak-2026-12-05`). Harmless on a real VGA monitor.
   - Confirmed by the user ("Am seeing DOS in all its German"). A `dos-session` run wrote `ECHO …>CON` text to the screen while the console was on COM1, then held DOS for 30 s with `CHOICE /T:J,30` before `REBOOT`. DOS was ready after 53 s and Ubuntu was back after 86 s.
   - Caveat: any program that sets a video mode through the BIOS (INT 10h AH=0) returns to 720×400, and the screen goes black again. Run `VGA480` again afterwards. Under CTTY, `>CON` still writes to the local screen.
+
+### 2026-12-14
+
+- **New 9-track tape loaded by the user; read requested.** Pre-check before any tape command: **the Pertec card no longer answers at 0x220.** Ports 0x220–0x23F all read `FF`. On 2026-12-03 they returned `FF FF FF 00 FF FF 02 FF 22 F0 FF FF FF FF F0 22`, with the drive cable unplugged. A scan of 0x200–0x3FF finds the card's pattern nowhere, so it hasn't just moved address. The other ports respond as normal (COM ports, VGA, etc.).
+  - `lspci` doesn't list the ITE IT8888F PCI-to-ISA bridge, but no boot back to 2026-11 logs it (`[1283:8888]`), including 2026-12-03 when the card answered. So its absence from `lspci` tells us nothing.
+  - **No tape command was run**, since the card isn't visible. Suspects: card or riser unseated when the PC was moved for the screen work, the drive cable now connected (and the drive powered) affecting the card, or a card fault.
