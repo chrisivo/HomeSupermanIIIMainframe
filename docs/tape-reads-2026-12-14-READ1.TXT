@@ -1,0 +1,11 @@
+
+TDUMP Tape Dump Utility            14/12/26 at 18:44:17                Page 1
+
+
+    Offset     Data                          Data          Data          
+ (Hex)  (Dec)  (Hex)                        (ASCII)       (EBCDIC)       
+
+
+**** Beginning of Tape ****
+***  File Mark ***
+**** End of Dump ****

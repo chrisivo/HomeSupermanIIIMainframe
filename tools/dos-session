@@ -4,7 +4,8 @@
 Runs on the Pi (holds the USB-serial port). Usage:
     dos-session 'VER' 'DIR C:\\PERTEC'
 Options (env): DOS_PORT (/dev/ttyUSB0), DOS_HOST (chris@192.168.2.146),
-DOS_KEY (~/.ssh/id_ed25519_beetle), DOS_CMD_TIMEOUT (60 s per command).
+DOS_KEY (~/.ssh/id_ed25519_beetle), DOS_CMD_TIMEOUT (60 s per command),
+DOS_ATTACH=1 (skip the reboot and use a DOS already running on COM1).
 The transcript goes to stdout and to ~/dos-sessions/<timestamp>.log.
 Exit code 0 on success, 1 on any timeout or error (the BEETLE is still sent REBOOT).
 """
@@ -68,18 +69,27 @@ def wait_linux(timeout=240):
 def main(cmds):
     ok = True
     fd = open_port()
-    log(f"checking Linux is up on {HOST}")
-    if not wait_linux(30):
-        log("BEETLE not reachable over SSH; aborting"); return 1
-    log("rebooting BEETLE into DOS")
-    r = ssh("boot-dos")
-    if r.returncode not in (0, 255):          # 255 = connection dropped by the reboot
-        log(f"boot-dos failed: {r.stderr.strip()}"); return 1
-    t0 = time.time()
-    buf, got = read_until(fd, lambda b: BANNER in b and PROMPT.search(b), 240)
-    if not got:
-        show(buf); log("no DOS prompt within 240 s (power-cycle returns it to Ubuntu)"); return 1
-    show(buf); log(f"DOS ready after {time.time() - t0:.0f} s")
+    if os.environ.get("DOS_ATTACH"):
+        # DOS is already running on COM1 (e.g. the banner was missed): just get a prompt.
+        log("attaching to running DOS")
+        os.write(fd, b"\r")
+        buf, got = read_until(fd, lambda b: PROMPT.search(b), 10)
+        show(buf)
+        if not got:
+            log("no DOS prompt on COM1"); return 1
+    else:
+        log(f"checking Linux is up on {HOST}")
+        if not wait_linux(30):
+            log("BEETLE not reachable over SSH; aborting"); return 1
+        log("rebooting BEETLE into DOS")
+        r = ssh("boot-dos")
+        if r.returncode not in (0, 255):          # 255 = connection dropped by the reboot
+            log(f"boot-dos failed: {r.stderr.strip()}"); return 1
+        t0 = time.time()
+        buf, got = read_until(fd, lambda b: BANNER in b and PROMPT.search(b), 240)
+        if not got:
+            show(buf); log("no DOS prompt within 240 s (power-cycle returns it to Ubuntu)"); return 1
+        show(buf); log(f"DOS ready after {time.time() - t0:.0f} s")
     for c in cmds:
         log(f"> {c}")
         os.write(fd, c.encode("cp850") + b"\r")

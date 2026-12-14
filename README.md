@@ -199,7 +199,7 @@ printf 'VER\r' > /dev/ttyUSB0          # read the reply from /tmp/dos-serial.log
 printf 'REBOOT\r' > /dev/ttyUSB0       # back to Ubuntu, SSH up ~60 s later
 ```
 
-> ⚠️ **Limitation (confirmed):** `CTTY` only carries programs that use normal DOS text I/O. The **Catamount utilities write straight to video memory**, so their messages appear only on the PC's monitor. Over serial, use their output files and exit codes instead, e.g. `TDUMP ... C:\OUT.TXT` then `TYPE C:\OUT.TXT`, or `IF ERRORLEVEL 1 ...`.
+> ℹ️ Under real DOS with `CTTY COM1`, the Catamount command-line utilities' messages **do** come back over serial (confirmed 2026-12-14). Full-screen programs like `TINSTALL` will still only show on the monitor. Use output files (`TDUMP ... C:\OUT.TXT`, read later from Linux as `/dos/OUT.TXT`) and `IF ERRORLEVEL` for results.
 
 ### Possible improvements on the Pi side
 Pick one:
@@ -371,7 +371,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [ ] Test the DOS network stack (onboard NIC + mTCP FTP)
 - [ ] Decide: DOS PC route (Phases 2–5) vs microcontroller route (Phase 6), or both
 - [x] Card identified: Catamount/IDB ATC-8, 8-bit, 0x220, IRQ 2, DACK/DRQ 1 (2026-12-02)
-- [x] Vendor utilities over `CTTY`: they write to video memory, so use output files and errorlevels (2026-12-03)
+- [x] Vendor utilities over `CTTY`: command-line tools' messages come back over serial under real DOS (2026-12-14)
 - [x] ~~PSU fault~~: flat CMOS battery. Replaced with a CR1/3N, BIOS restored (2026-12-03)
 - [x] Serial console from the Pi to real DOS, with automatic return to Ubuntu (2026-12-03)
 
