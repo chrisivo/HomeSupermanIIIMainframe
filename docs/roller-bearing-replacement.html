@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualstar roller guide bearing replacement</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6472; --line:#d9dde4; --warn:#9a3412; --warnbg:#fff4ed; --note:#1e40af; --notebg:#eef3ff; --ok:#166534; --okbg:#effaf2; }
+  body { font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); max-width: 860px; margin: 2rem auto; padding: 0 1.2rem; }
+  h1 { font-size: 1.7rem; margin-bottom: .2rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 2px solid var(--line); padding-bottom: .3rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.4rem; }
+  .sub { color: var(--muted); margin-top: 0; }
+  .box { border-left: 4px solid; padding: .7rem 1rem; margin: 1rem 0; border-radius: 4px; }
+  .warn { border-color: var(--warn); background: var(--warnbg); }
+  .note { border-color: var(--note); background: var(--notebg); }
+  .ok { border-color: var(--ok); background: var(--okbg); }
+  table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  th { background: #f4f6f9; }
+  ol.steps > li { margin: .45rem 0; }
+  ol.steps > li::marker { font-weight: 700; }
+  .ref { color: var(--muted); font-size: .85rem; }
+  code { background: #f1f3f6; padding: 0 .25rem; border-radius: 3px; }
+  input[type=checkbox] { transform: scale(1.15); margin-right: .45rem; }
+  label { cursor: pointer; }
+  .phase { display: inline-block; background: var(--ink); color: #fff; border-radius: 3px; font-size: .75rem; padding: .05rem .45rem; margin-right: .4rem; vertical-align: middle; }
+  @media print { body { margin: 0; max-width: none; } h2 { page-break-after: avoid; } .box, li { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>Replacing the roller guide bearings</h1>
+<p class="sub">Qualstar MiniStreamer 9-track drive · two black roller guides (tachometer guide and fixed guide)<br>
+Based on the <em>Qualstar 1260 Technical Service Manual</em> (500244H, 1994), Chapters 6 and 8. Page numbers are PDF pages.</p>
+
+<div class="box warn">
+<strong>Read this first.</strong>
+<ul>
+  <li>The manual is for the <strong>1260</strong>. Our MiniStreamer looks mechanically the same, but board layout and part numbers may differ. Check each step against what you actually see, and take photos as you go.</li>
+  <li>Qualstar's own advice (p.89): <em>"Due to the precision required when checking and adjusting the tape guide runout, it is not recommended that tape guide bearings be replaced in the field."</em> Each guide must spin true to within <strong>0.0005" (0.013 mm)</strong> afterwards. <strong>This job can't be finished properly without a dial indicator.</strong></li>
+  <li>Once the Allen screw on the back of a guide is loosened, the factory runout setting is lost and must be re-done (p.93, p.95).</li>
+  <li><strong>Unplug the drive's mains lead</strong> before opening it (p.48).</li>
+</ul>
+</div>
+
+<div class="box note">
+<strong>Suggested order.</strong> Do the <strong>fixed guide</strong> first: it's the same job without the tach disk. Start by taking it apart and <strong>measuring the old bearings</strong>, then order the bearings. Do the tachometer guide only once the fixed guide is back in and running true.
+</div>
+
+<h2>1. What you'll need</h2>
+
+<h3>Parts (per guide, so double for both)</h3>
+<table>
+  <tr><th>Part</th><th>Qualstar P/N</th><th>Qty per guide</th><th>Notes</th></tr>
+  <tr><td>Ball bearing, 0.250" bore</td><td>716-2501-6</td><td>2</td><td>Always replace <strong>both</strong>. Never reuse one. Don't use one that's been dropped. A standard inch miniature size (R188 / R4 / R168 family); <strong>measure the OD and width of the old one</strong> before buying. Precision ABEC-5+, shielded, low-noise.</td></tr>
+  <tr><td>Spring, 0.48 × 0.75"</td><td>715-1001-0</td><td>1</td><td>Reuse if undamaged.</td></tr>
+  <tr><td>Spacers, flat washer, Allen screw 4-40 × 5/16"</td><td>various</td><td>—</td><td>Reuse. Keep them in order (see step 4.5).</td></tr>
+</table>
+
+<h3>Tools and materials</h3>
+<table>
+  <tr><th>Item</th><th>What for</th></tr>
+  <tr><td>#2 Phillips screwdriver</td><td>Rear panel screws, PCB screws</td></tr>
+  <tr><td>3/32" hex (Allen) driver</td><td>The screw on the back of each guide shaft</td></tr>
+  <tr><td>Small flat-tipped nail set + plastic or soft-metal hammer</td><td>Tapping out the old bearings</td></tr>
+  <tr><td>Small scraper (craft knife)</td><td>Cleaning old adhesive out of the bearing bores</td></tr>
+  <tr><td><strong>Loctite 609</strong> (bearing-mount retaining compound)</td><td>Holding the new bearings in their bores</td></tr>
+  <tr><td><strong>Loctite activator/primer</strong> (Type T or N, e.g. SF 7649)</td><td>Cleaning and priming the bores and bearing outer rings</td></tr>
+  <tr><td><strong>Dial test indicator</strong>, 0.0001" or 0.002 mm graduations, on a magnetic or clamp stand</td><td>Measuring runout. This replaces Qualstar's runout kit (P/N 600138-01-0). A 0.01 mm dial is too coarse.</td></tr>
+  <tr><td>Tray or magnetic dish, phone camera, masking tape and pen</td><td>Keeping small parts and recording connector and board positions</td></tr>
+  <tr><td>91% isopropyl alcohol, lint-free swabs</td><td>Cleaning the roller surfaces afterwards (keep it out of bearings)</td></tr>
+</table>
+
+<h2>2. Preparation</h2>
+<ol class="steps">
+  <li><label><input type="checkbox">Unload any tape. Power off the drive and <strong>unplug the mains lead</strong>. Disconnect the Pertec cables at the drive end, and label them.</label></li>
+  <li><label><input type="checkbox">Clear a clean, well-lit bench. Small springs and spacers <strong>will</strong> fly out (p.93), so a tray with raised edges helps.</label></li>
+  <li><label><input type="checkbox">Photograph the front of the deck, both rollers, and the rear panel.</label></li>
+</ol>
+
+<h2>3. Opening the drive <span class="ref">§6.3.1, p.48</span></h2>
+<ol class="steps">
+  <li><label><input type="checkbox">Stand the drive up with the <strong>push buttons at the top</strong>.</label></li>
+  <li><label><input type="checkbox">Remove the <strong>six large Phillips screws</strong> around the outside edge of the rear panel.</label></li>
+  <li><label><input type="checkbox">Swing the chassis open on its hinge. On the 1260 you'll see the <strong>Read/Formatter board on the left</strong> (mounted on the back of the deck casting) and the <strong>Write/Controller board on the right</strong> (on the hinged chassis). Photograph everything before unplugging anything.</label></li>
+</ol>
+
+<h2>4. Getting to the back of the guide <span class="ref">§6.5.4, p.56–57</span></h2>
+<p>The guide shafts come through the deck casting behind the Read/Formatter board, which has to come off.</p>
+<ol class="steps">
+  <li><label><input type="checkbox">If there are small plug-in <strong>Read Channel boards</strong> on the Read/Formatter board, <strong>mark each with its slot number</strong> before removing it (§6.5.3). They aren't keyed, and need re-adjusting if they go back in the wrong order. Undo the retaining clamp (three slotted screws), then pull each board straight out.</label></li>
+  <li><label><input type="checkbox">Unplug the Read/Formatter connectors (J3, J9, J10 on the 1260). <strong>Pull on the connector, not the cable.</strong> Label each one.</label></li>
+  <li><label><input type="checkbox">Remove the <strong>eight Phillips screws</strong> (four each side), the <strong>three hex standoffs and their insulators</strong>, and the board's shield.</label></li>
+  <li><label><input type="checkbox">Lift the board away. You should now see the back of each guide shaft with an Allen screw in its end.</label></li>
+</ol>
+
+<h2>5. Removing the guide <span class="ref">§8.5.2 tach, p.93 · §8.6.2 fixed, p.95</span></h2>
+<ol class="steps">
+  <li><label><input type="checkbox"><strong>Hold the black roller at the front with one hand</strong> and undo the <strong>Allen screw</strong> on the back of the shaft with the 3/32" driver.</label></li>
+  <li><label><input type="checkbox">Take off, <strong>in order</strong>, the flat washer and spacer. On the <strong>tach guide</strong> there is also a <strong>slotted tach disk with two clamps</strong>. Note which way the clamp shoulders face (away from the disk), and don't touch or bend the disk's slots. Lay the parts out in a line in removal order and photograph them.</label></li>
+  <li><label><input type="checkbox">Draw the roller and its shaft <strong>out from the front</strong> of the deck.</label></li>
+</ol>
+
+<h2>6. Removing the old bearings <span class="ref">§8.5.3, p.93–94 · §8.6.3, p.96</span></h2>
+<div class="box warn">The bearing outer rings are hardened steel and the deck is <strong>soft aluminium</strong>. If a bearing tilts ("cocks") in its bore while you tap it out, it will score the bore, and then the new bearing won't sit true. Tap gently and evenly all round.</div>
+<ol class="steps">
+  <li><label><input type="checkbox">Put the nail set <strong>through one bearing</strong> so it rests on the <strong>inner ring of the opposite bearing</strong>. Tap lightly, working round the ring, until that bearing comes out.</label></li>
+  <li><label><input type="checkbox">Catch the <strong>internal spring and spacers</strong> as they come free. Set them aside in order.</label></li>
+  <li><label><input type="checkbox">Tap out the second bearing the same way.</label></li>
+  <li><label><input type="checkbox"><strong>Measure an old bearing</strong>: bore (should be 0.250" / 6.35 mm), outside diameter and width. Read any markings on its side. <strong>Order the new bearings now</strong> if you haven't already.</label></li>
+</ol>
+
+<h2>7. Preparing the bores <span class="ref">§8.3, p.89–90</span></h2>
+<ol class="steps">
+  <li><label><input type="checkbox">Scrape <strong>all old adhesive</strong> out of both bores with the craft knife. Work carefully and don't gouge the aluminium.</label></li>
+  <li><label><input type="checkbox"><strong>Test fit:</strong> a new bearing should <strong>slide in and out of each bore easily</strong>, under the force of the preload spring alone. If it's tight, clean further. If it's sloppy, the bore is damaged; stop and reassess.</label></li>
+  <li><label><input type="checkbox">Clean the bores <strong>and the outer rings of the new bearings</strong> with the Loctite primer. <strong>Don't let primer get into the bearings.</strong></label></li>
+  <li><label><input type="checkbox">Wait <strong>5 minutes</strong> for the primer to dry.</label></li>
+</ol>
+
+<h2>8. Fitting the new bearings and refitting the guide <span class="ref">Fig. 8-2 tach, p.94 · Fig. 8-3 fixed, p.97</span></h2>
+<div class="box note">Put the Loctite 609 <strong>on the inside of the bore</strong>, not on the bearing (p.90). <strong>Never force a bearing in</strong>: if it binds, find out why.</div>
+<ol class="steps">
+  <li><label><input type="checkbox">Apply a <strong>thin coat</strong> of Loctite 609 inside the <strong>front</strong> bore.</label></li>
+  <li><label><input type="checkbox">Push the first bearing in <strong>with finger pressure only</strong>, squarely, until its flange seats against the machined face. It should end up flush with the outer face of the casting. <strong>Wait 30 minutes</strong> for the adhesive to cure.</label></li>
+  <li><label><input type="checkbox">Slide the roller's shaft in from the front, through the new bearing.</label></li>
+  <li><label><input type="checkbox">On the shaft at the back, fit the <strong>inner spacer, spring and spring spacer</strong>, in the order you removed them.</label></li>
+  <li><label><input type="checkbox">Apply a thin coat of Loctite 609 inside the <strong>rear</strong> bore.</label></li>
+  <li><label><input type="checkbox">Slide the second bearing over the end of the shaft and into the rear bore. Its final position is set by the spring, so don't press it home.</label></li>
+  <li><label><input type="checkbox">Refit the outer spacer, the <strong>tach disk and clamps</strong> (tach guide only, clamp shoulders <strong>facing away</strong> from the disk), the flat washer and the Allen screw. Tighten.</label></li>
+  <li><label><input type="checkbox"><strong>Check:</strong> the rear bearing can be pushed in and out against the spring, and rests <strong>slightly proud</strong> of the casting face.</label></li>
+  <li><label><input type="checkbox">To make sure everything sits square: <strong>loosen the screw ¼ turn and retighten it, ten times in quick succession</strong>, before the adhesive sets.</label></li>
+  <li><label><input type="checkbox"><strong>Wait 30 minutes</strong> for the adhesive to cure before measuring runout.</label></li>
+</ol>
+
+<h2>9. Setting the runout <span class="ref">§8.7, p.97–99</span></h2>
+<p>Too much runout makes the guide wobble invisibly, so the tape speed varies. In bad cases the tape jumps off the guide when it reverses, with a faint "snap", causing data errors.</p>
+
+<h3>Set up</h3>
+<ol class="steps">
+  <li><label><input type="checkbox">Mount the dial indicator so its tip touches the <strong>tape surface of the roller</strong>, <strong>centred between the flanges</strong>, and <strong>at right angles</strong> to it. For the fixed guide, Qualstar props the chassis open with a support bracket so the drive can lie flat; improvise something equally stable.</label></li>
+  <li><label><input type="checkbox">Lower the tip until the needle has moved about <strong>1–2 turns</strong> (preload), lock the stand, and zero the bezel.</label></li>
+</ol>
+
+<h3>Measure</h3>
+<ol class="steps">
+  <li><label><input type="checkbox">Turn the roller one full turn with a <strong>light</strong> finger; pressing hard gives false readings.</label></li>
+  <li><label><input type="checkbox">Total needle movement of <strong>0.0005" (0.013 mm) or less</strong> is OK, and you're done. More than that needs adjusting:</label></li>
+</ol>
+
+<h3>Adjust (usually takes a few goes)</h3>
+<ol class="steps">
+  <li><label><input type="checkbox">Holding the roller, <strong>loosen and retighten the Allen screw</strong> a few times to seat it. Measure again.</label></li>
+  <li><label><input type="checkbox">Still out? Loosen the screw <strong>slightly</strong>, without introducing slack. Turn the roller to its <strong>highest</strong> reading.</label></li>
+  <li><label><input type="checkbox">Press the roller <strong>gently towards the bench</strong>, i.e. downwards, and tighten the screw while holding it there. Measure again.</label></li>
+  <li><label><input type="checkbox">Still out? Loosen slightly, find the highest reading, turn the roller a further <strong>¼ turn</strong>, press down, tighten. Repeat until it's within 0.0005".</label></li>
+  <li><label><input type="checkbox">If it won't come in: take the roller out, <strong>refit it rotated 90°</strong> relative to the bearings, and start the adjustment again. If it still won't, a bearing is faulty or badly seated, or the guide itself is bent.</label></li>
+</ol>
+
+<h2>10. Reassembly and test</h2>
+<ol class="steps">
+  <li><label><input type="checkbox">Refit the Read/Formatter board: three standoffs with insulators, eight screws, shield, connectors J3/J9/J10, and the Read Channel boards <strong>in their marked slots</strong>.</label></li>
+  <li><label><input type="checkbox">Check that the DIP switch <strong>S1 on the Write/Controller board is OFF</strong> and the other switches are as they were (p.48). Check that every cable is reconnected.</label></li>
+  <li><label><input type="checkbox">Close the rear panel, taking care not to pinch the large ribbon cable, and refit the six screws.</label></li>
+  <li><label><input type="checkbox"><strong>Spin test by hand:</strong> each roller should now turn freely and quietly, and coast noticeably longer than the old ones did (about 0.5 s).</label></li>
+  <li><label><input type="checkbox">Clean the roller tape surfaces, head, tape cleaner and reference guides with 91% IPA (§5.2), keeping alcohol out of the bearings.</label></li>
+  <li><label><input type="checkbox">Load a <strong>scratch tape</strong> and run it forward and back. Listen for whirring, and watch that the tape stays on the guides when it reverses. Then rerun the write/read round-trip test from the BEETLE.</label></li>
+</ol>
+
+<div class="box ok">
+<strong>If you'd rather not do the runout step yourself:</strong> a precision engineering or instrument repair shop with a dial indicator can do sections 6–9 with the drive open on the bench. Doing sections 2–5 yourself and measuring the old bearings still saves time and tells you which bearings to buy.
+</div>
+
+<p class="ref">Source: Qualstar 1260 Technical Service Manual 500244H (1994), <a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/qualstar/500244H_1260_Technical_Service_Manual_1994.pdf">Bitsavers mirror</a>: §5.2 cleaning, §6.3 opening the drive, §6.5.3–6.5.4 Read Channel and Read/Formatter boards, §8.1–8.7 bearings and runout, Appendix B parts. Project notes: <a href="qualstar-1260-manual-notes.md">qualstar-1260-manual-notes.md</a>.</p>
+</body>
+</html>

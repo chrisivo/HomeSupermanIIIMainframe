@@ -64,3 +64,6 @@ Source: *Qualstar 1260 Series Magnetic Tape Transport Technical Service Manual*,
 
 - These are 1260 numbers; the MiniStreamer may share them. Qualstar parts turn up rarely, if at all. eBay searches worth trying: `Qualstar 500015-01-1`, `Qualstar 716-2501-6`, `Qualstar tape guide`, `Qualstar 1260 parts`, `Qualstar 1052`/`1054`, and whole "for parts" Qualstar drives.
 - **The bearing is the wear part, not the roller.** 716-2501-6 is a 1/4" (0.250") bore miniature ball bearing, a standard inch size. Likely candidates are the R-series: R188 (1/4 × 1/2 × 3/16"), R4 (1/4 × 5/8 × 0.196"), R168 (1/4 × 3/8 × 1/8"). Confirm the **outer diameter and width** by measuring a removed bearing or the bore before buying. Precision (ABEC-5 or better), shielded, low-noise grade.
+
+## Step-by-step guide
+A printable checklist for replacing the roller guide bearings: [roller-bearing-replacement.html](roller-bearing-replacement.html).
