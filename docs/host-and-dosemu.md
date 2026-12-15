@@ -283,3 +283,9 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - Bitsavers has a [Qualstar 1260 Series Technical Service Manual (500244H, 1994)](https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/qualstar/500244H_1260_Technical_Service_Manual_1994.pdf) and a [34XX Technical Service Manual](https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/qualstar/500450_34XX_Technical_Service_Manual_Rev_H.pdf).
   - ManualsLib lists [Qualstar 1052 and 1054 manuals](https://www.manualslib.com/brand/qualstar/storage.html).
   - The drive's exact model is still unconfirmed: "MiniStreamer" is on the plate, but the model number wasn't legible. The front-panel **3200** button suggests a 1600/3200 bpi model, which fits the **1260 series** (or possibly the 1054), rather than the 1600-only 1052.
+- **Qualstar 1260 Technical Service Manual obtained** (Bitsavers, 500244H). Key points are in [qualstar-1260-manual-notes.md](qualstar-1260-manual-notes.md):
+  - The manual lists **whirring or rough guides as grounds for bearing replacement**.
+  - The black rollers are the **tachometer and fixed tape guides**, each with two 0.250" ball bearings; the tach guide needs runout under 0.0005".
+  - The cleaning procedure uses 91% IPA only, and the rough area beside the head is the **tape cleaner blade and reference guides**.
+  - **Diagnostics are set by DIP switches** (S1–S5 on the Write/Controller PCBA): motor run with no tape, and the drive writing and reading test blocks with no host.
+  - Our panel (LOAD/FPT/3200) differs from the 1260's (LOAD/ON LINE/6250/REWIND/FPT), so it's probably an earlier MiniStreamer. Exact model still to be read from the plate.

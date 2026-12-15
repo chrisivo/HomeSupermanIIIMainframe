@@ -382,6 +382,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [CLAUDE.md](CLAUDE.md): working rules for Claude on this project (record findings, tape safety, host access).
 - [docs/host-and-dosemu.md](docs/host-and-dosemu.md): remote access to the host PC, DOSEMU setup, the `dosrun` helper, tape safety, and a dated **findings log** with every test result.
 - [docs/dos-networking.md](docs/dos-networking.md): onboard LAN (Intel PRO/100 VE) under real DOS, using the ODI driver + ODIPKT + mTCP. Staged in `C:\NET`, untested.
+- [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md): notes from the Qualstar 1260 service manual: cleaning, built-in diagnostics (motor test without tape, drive-only write/read test), roller bearing replacement.
 - [docs/photos/](docs/photos/): drive, card, jumpers, cabling, BEETLE mainboard and CMOS battery.
 
 ## Repo layout
