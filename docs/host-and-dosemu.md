@@ -289,3 +289,6 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - The cleaning procedure uses 91% IPA only, and the rough area beside the head is the **tape cleaner blade and reference guides**.
   - **Diagnostics are set by DIP switches** (S1–S5 on the Write/Controller PCBA): motor run with no tape, and the drive writing and reading test blocks with no host.
   - Our panel (LOAD/FPT/3200) differs from the 1260's (LOAD/ON LINE/6250/REWIND/FPT), so it's probably an earlier MiniStreamer. Exact model still to be read from the plate.
+- **Roller bearing repair plan.** The manual says the guide bearings shouldn't be replaced "in the field" because runout must be under 0.0005". So the plan is to use a local specialist with a dial indicator rather than do it ourselves. Candidate: **Oxton Hi-Fi & Audio Service** (Wirral; vintage tape decks and turntables; [map](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7)).
+  - Questions to ask: have they done reel-to-reel guide or pinch roller bearings; do they have a dial test indicator reading to 0.0001" / 0.002 mm; are they comfortable removing and refitting bearings in an aluminium casting with Loctite 609; will they show the final runout reading.
+  - Take them the whole drive, the step-by-step guide ([roller-bearing-replacement.html](roller-bearing-replacement.html)) and manual Chapter 8.
