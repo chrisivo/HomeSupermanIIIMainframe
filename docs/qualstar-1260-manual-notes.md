@@ -49,3 +49,18 @@ Source: *Qualstar 1260 Series Magnetic Tape Transport Technical Service Manual*,
 2. Read the model plate and find the matching MiniStreamer manual for the exact diagnostics switch positions.
 3. Use **diagnostic Test 4 then Test 0** (or our model's equivalent) to check whether the **drive alone** can write and read back. That splits "drive fault" from "PC/card/cable fault".
 4. Roller bearings: the fixed guide is the easier job. The tach guide needs runout measurement, so it's a specialist job or needs care and a dial indicator.
+
+## Part numbers (Appendix B, FRU list, p.117)
+| Qualstar P/N | Part | Qty |
+|---|---|---|
+| **500015-01-1** | **Tape Guide** (the black roller guide) | 2 |
+| **716-2501-6** | **Bearing, .250 ID** | 4 |
+| 500002-01-9 | Tach Disk | |
+| 500039-01-1 | EOT/BOT Sensor Assembly | |
+| 500316-02-1 | Tape Cleaner | |
+| 645-0001-0 | Head, nine-track | |
+| 600-0022-1 | Motor | 2 |
+| 613-0001-8 / -0002-6 | Switch, LOAD / FPT | |
+
+- These are 1260 numbers; the MiniStreamer may share them. Qualstar parts turn up rarely, if at all. eBay searches worth trying: `Qualstar 500015-01-1`, `Qualstar 716-2501-6`, `Qualstar tape guide`, `Qualstar 1260 parts`, `Qualstar 1052`/`1054`, and whole "for parts" Qualstar drives.
+- **The bearing is the wear part, not the roller.** 716-2501-6 is a 1/4" (0.250") bore miniature ball bearing, a standard inch size. Likely candidates are the R-series: R188 (1/4 × 1/2 × 3/16"), R4 (1/4 × 5/8 × 0.196"), R168 (1/4 × 3/8 × 1/8"). Confirm the **outer diameter and width** by measuring a removed bearing or the bore before buying. Precision (ABEC-5 or better), shielded, low-noise grade.
