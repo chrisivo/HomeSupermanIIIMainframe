@@ -292,3 +292,17 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
 - **Roller bearing repair plan.** The manual says the guide bearings shouldn't be replaced "in the field" because runout must be under 0.0005". So the plan is to use a local specialist with a dial indicator rather than do it ourselves. Candidate: **Oxton Hi-Fi & Audio Service** (Wirral; vintage tape decks and turntables; [map](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7)).
   - Questions to ask: have they done reel-to-reel guide or pinch roller bearings; do they have a dial test indicator reading to 0.0001" / 0.002 mm; are they comfortable removing and refitting bearings in an aluminium casting with Loctite 609; will they show the final runout reading.
   - Take them the whole drive, the step-by-step guide ([roller-bearing-replacement.html](roller-bearing-replacement.html)) and manual Chapter 8.
+
+### 2026-12-16
+
+- **Power:** the user replaced the old 4-way extension, which kept cutting out and may explain earlier unexplained drops. Everything now runs from a heavier-duty 4-way block on a **Tapo smart plug** (the user said "T100"; it's probably a P100/P110, since the T100 is a motion sensor). This allows a remote power-cycle of the whole rig (BEETLE + drive).
+- **No-tape health check (19:29–19:35), all passed:**
+  - **Linux:** booted cleanly with no failed units. The RTC was correct (battery is fine). `/dos` is mounted (2.0 GB, 39 MB used). `TCONFIG.SYS` `TAPE0` = `20 02 00 00 04 00 00 00` (the reverted, expected state). `SERIAL.ON` is present. `C:\TAPETEST\TEST.ORG` sha256 `5fb275bd…07e0` matches the reference. vga16fb is loaded.
+  - **Card at 0x220** (and mirror 0x230): `FF FF FF 00 FF FF 02 FF 22 00 FF FF FF FF 00 22`. Status bytes 9/14 = `00`, i.e. the drive is powered and connected; `80` = drive off, `F0` = cable unplugged.
+  - **Pi:** up 13 days, `/dev/ttyUSB0` present, and the restricted key returns `pong`.
+  - **Full DOS loop** via `dos-session "VER" "MEM" "DIR C:\PERTEC\ATC-16-1\T*.COM" "DEBUG < C:\P.TXT"`, exit 0:
+    - DOS was ready in **61 s** (slower than the usual 51–53 s; the reboot followed apt-daily, so that's not significant).
+    - MS-DOS 6.22, 611K free conventional memory, 64 MB XMS. All 7 Catamount utilities are present.
+    - DEBUG reads `I 220/223/226/228/229/22E` → `FF 00 02 22 00 00`, the same as Linux.
+    - Ubuntu was back **85 s** after REBOOT, and the card read the same again afterwards.
+  - **Gotcha:** `C:\P.TXT` (the DEBUG script from 2026-12-14) had gone missing and was recreated with CRLF line endings. Also, Ubuntu runs `apt-daily`/`unattended-upgrades` about 1 minute after boot, so **wait for `systemctl is-system-running` = `running` before triggering `boot-dos`**, to avoid rebooting mid-upgrade.
