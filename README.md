@@ -38,7 +38,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 ## Next steps
 
 1. **Check the drive's interface connectors.** With the drive off, remove the small cover on the Qualstar's rear where the cable enters. Check that **J1 and J2** are both plugged in, fully seated, and the right way round (pin 1). A loose J2 (the data lines) would give exactly these symptoms: commands work, data doesn't.
-2. **Photograph the Qualstar's model plate** (rear, bottom). It gives the model and supported densities: is it 1600/3200 only, or does it also do 800 NRZI?
+2. ~~Photograph the Qualstar's model plate~~ Done 2026-12-16: **Model 1052**. Still to find: a 1052 manual (supported densities, diagnostics).
 3. **Get a suitable tape.** Either one works:
    - a **scratch tape rated for 1600 bpi or higher, with a write ring fitted** (the FPT light must go out), for a write/read round trip; or
    - a **known 1600 bpi data tape**, such as the CDC "IBM format, EBCDIC, 1600 BPI" reel, which is a candidate to buy. Keep it *without* a ring so it can't be overwritten.
@@ -52,7 +52,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 | Item | Details | Notes |
 |---|---|---|
-| Tape drive | **Qualstar MiniStreamer** half-inch 9-track (ex-University of Minnesota, property no. 8608457; exact model number TBC from the rear plate) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg) |
+| Tape drive | **Qualstar MiniStreamer Model 1052**, P/N 900003, S/N 607021, **120 V** 50/60 Hz 1.2 A, fuse 2 A slow-blow 250 V. Front badge: **Catamount Corporation PCT-9** (sold by Catamount as a system with the ATC card). Half-inch 9-track, ex-University of Minnesota, property no. 8608457. [Model plate](docs/photos/2026-12-16-drive-model-plate.png), [PCT-9 badge](docs/photos/2026-12-16-drive-front-catamount-pct9-badge.png) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg) |
 | Interface card | **Catamount / IDB ATC-8**, 8-bit ISA Pertec card (originally misremembered as "Petamac") | Utilities: Catamount TPOS v3.2f etc. in `C:\PERTEC\ATC-16-1`. Chip labelled "R8242J". Jumpers: address **0x220**, IRQ 2, DACK 1, DRQ 1 (probably). `TCONFIG.SYS` `TAPE0`: type 0, DMA 4 (Pumping PIO), IRQ 0 (polled), BURST. Answers at 0x220 (port probe, 2026-12-03). [Photo](docs/photos/2026-12-02-pertec-card.jpg), [jumpers](docs/photos/2026-12-02-pertec-card-jumpers.jpg) |
 | Host PC | **Wincor Nixdorf BEETLE** point-of-sale PC (Intel 815 / ICH2, IT8888F PCI-to-ISA bridge, ISA/PCI riser) | `ubuntu-mainframe`, 192.168.2.146. Ubuntu 18.04 + MS-DOS 6.22 (dual boot via GRUB). CMOS battery (**CR1/3N**) replaced 2026-12-03 and holding time. Onboard Intel PRO/100 VE NIC, MAC 00:03:56:05:83:5E. COM1 = ttyS0 (0x3F8, IRQ 4). Onboard VGA (82815). [Board](docs/photos/2026-12-02-pc-mainboard-full.jpg), [battery](docs/photos/2026-12-02-cmos-battery.jpg) |
 | Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. J1/J2 seating inside the drive not yet checked |
@@ -363,7 +363,8 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 
 ## Open questions / TODO
 
-- [ ] Exact Qualstar model and supported densities (photo the rear plate). Can it read 800 NRZI?
+- [x] Exact model: **Qualstar 1052** (rear plate, 2026-12-16), sold as the Catamount PCT-9.
+- [ ] Supported densities on the 1052 (1600 PE; what does the 3200 button do?). Can it read 800 NRZI? Needs the 1052 manual.
 - [ ] J1/J2 seated correctly inside the drive's rear compartment?
 - [ ] A suitable tape: 1600+ bpi scratch tape with a write ring, and/or a known 1600 bpi data tape
 - [ ] Repeat the write/read and read tests under real DOS over COM1
