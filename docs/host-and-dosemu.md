@@ -315,3 +315,10 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - **Rated 120 V.** In the UK it must run from a step-down transformer, or have had its transformer taps changed internally. **Confirmed (user):** it runs from a **step-down transformer** (230 V → 120 V).
   - **The fan is behind the large slotted grille** on the rear panel. The four screws around the grille are probably the fan's mounts, so it may come out from outside without opening the chassis. Measure the screw spacing (centre to centre) to get the fan size: 71.5 mm = 80 mm fan, 82.5 mm = 92 mm, 105 mm = 120 mm.
   - The 1260 manual's diagnostics and part numbers may not match; a **1052-specific manual** is needed (ManualsLib lists one).
+
+### 2026-12-17
+
+- **The head cover identified** in the [head-area photo](photos/2026-12-14-head-area.png). It's the **beige moulded wedge-shaped block** on the right of the tape path, between the two stainless posts, with a cut-out where the head's layered face shows through.
+  - By the 1260 manual (§5.2, Fig. 5-1), the head cover is removed by pulling it **straight out from the deck**, towards the viewer. On the 1052 it may need a screw undone first, so don't force it.
+  - Per Fig. 5-1, the stainless posts above and below are the **reference guides** (take-up above, supply below). The layered block is the **read/write/erase head**. The **black slotted block** just below the head is most likely the **tape cleaner** (blade).
+  - Cleaning: remove the cover, then use IPA (99%) on foam swabs on the head face, the tape cleaner blade and the reference guides, including under the post caps.
