@@ -576,3 +576,6 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - the **read strobe (IRSTR, on J2)** being unreliable between drive and card (cable, line receiver on the card, or driver on the drive).
   - Only a tape mark has ever been read successfully; tape marks don't depend on character counts.
   - **Next idea (read only):** `TDUMP` the first block at BOT to see what length and content actually come back from the test record.
+- **Read-only `TDUMP` of the first file after the failed write (20:55):** `TDUMP TAPE0:/BOT/FILES:1 C:\READ4.TXT` → `End of Dump` in about 2 s. Contents: **BOT, then a file mark, nothing else**, the same as every dump since 12-14. The user saw **about 3 back-and-forths**. Rewind fine; Ubuntu back after 85 s.
+  - **`TBACKUP`'s test record is not readable at BOT.** Either `TBACKUP` overwrites the test area with a file mark after a failed test, or the drive only manages to record file marks (a fixed pattern that's easy to detect) and never a readable data block.
+  - **Either way: no data block has ever been read from this tape. File marks write and read fine.** Inconclusive about where in the read chain characters are lost, but it keeps the fault inside the drive's data channel (or the IRSTR/read-data lines).
