@@ -13,13 +13,13 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 > **Not working:** the write/read round trip on the new tape fails. `TBACKUP` gives "Interface Error - DMA Overflow" and `TRESTORE` gives "Block Length Error". During both, the tape shuttles back and forth, which looks like the drive retrying failed reads.
 >
 > **Suspects, drive side:**
-> - a **dirty head and tape path** (rough deposits beside the head);
+> - ~~a dirty head and tape path~~: **cleaned 2026-12-20** (it was heavily coated in oxide; no visible head wear);
 > - **worn bearings** in both black roller guides (rough, noisy, coast only about 0.5 s);
 > - the drive's internal **J1/J2** connectors. They look seated (photos 2026-12-20).
 >
 > The drive's fan is also noisy.
 >
-> **Next:** clean the head (user, 2026-12-20). Then run a no-motion drive-status test, and have the roller bearings and fan replaced by a specialist. See [Next steps](#next-steps).
+> **Next:** run a no-motion drive-status test (head now cleaned), then decide whether to retry the write/read round trip before or after the roller bearings and fan are replaced by a specialist. See [Next steps](#next-steps).
 
 ---
 
@@ -45,7 +45,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 ## Next steps
 
-1. **Clean the head and tape path** with 99% isopropyl alcohol on foam swabs: head, erase head, tape cleaner blade, guide posts (under their caps) and roller surfaces. Keep alcohol out of the roller bearings. The procedure is in [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md#tape-path-cleaning-52-p4445). Take photos before and after.
+1. ~~Clean the head and tape path~~ **Done 2026-12-20**, in two passes with 99% IPA ([before](docs/photos/2026-12-20-head-cover-off-before-cleaning.png), [after](docs/photos/2026-12-20-head-after-cleaning.png)). Still to wipe: white flecks on the roller guide, dust on the black BOT/EOT sensor block, and grime along the deck's front edge.
 2. **No-motion drive-status test.** Load a tape, then read the card's live drive-status port (+3) from Linux while toggling FPT. That proves the drive's status lines reach the card. Details are in the [findings log](docs/host-and-dosemu.md) (2026-12-20).
 3. **Roller guide bearings and fan.** Both rollers' bearings are rough, and the manual says to replace them when guides "feel rough" or "whirr". This needs a dial indicator, because runout must be under 0.0005". Plan: a local specialist ([Oxton Hi-Fi & Audio Service](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7), Wirral) with the step-by-step guide [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html). Replace the noisy fan (Qualstar 604-0010-8, 21 CFM DC) at the same time. **Send the 120 V step-down transformer with the drive.**
 4. **J1/J2:** inspected and reseated 2026-12-20 (J2 was briefly flipped, then restored to its original orientation, checked against photos). Both connectors look fully seated. The cable's ground lug fixes under one of the cover-plate screws, so make sure it's refitted when the plate goes back. Confirm with the drive-status test (step 2) that commands and status behave as before. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) and the [findings log](docs/host-and-dosemu.md).
@@ -58,7 +58,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 | Item | Details | Notes |
 |---|---|---|
-| Tape drive | **Qualstar MiniStreamer Model 1052**, P/N 900003, S/N 607021, **120 V** 50/60 Hz 1.2 A (run from a 230→120 V step-down transformer), fuse 2 A slow-blow 250 V. Front badge: **Catamount Corporation PCT-9** (sold by Catamount as a system with the ATC card). Half-inch 9-track, ex-University of Minnesota, property no. 8608457. [Model plate](docs/photos/2026-12-16-drive-model-plate.png), [PCT-9 badge](docs/photos/2026-12-16-drive-front-catamount-pct9-badge.png) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. **Needs service:** both black roller guides have rough bearings, the fan is noisy, and the head needs cleaning. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg), [head area](docs/photos/2026-12-14-head-area.png), [rollers](docs/photos/2026-12-15-roller-side.png) |
+| Tape drive | **Qualstar MiniStreamer Model 1052**, P/N 900003, S/N 607021, **120 V** 50/60 Hz 1.2 A (run from a 230→120 V step-down transformer), fuse 2 A slow-blow 250 V. Front badge: **Catamount Corporation PCT-9** (sold by Catamount as a system with the ATC card). Half-inch 9-track, ex-University of Minnesota, property no. 8608457. [Model plate](docs/photos/2026-12-16-drive-model-plate.png), [PCT-9 badge](docs/photos/2026-12-16-drive-front-catamount-pct9-badge.png) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. **Needs service:** both black roller guides have rough bearings, and the fan is noisy. The head was cleaned 2026-12-20. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg), [head area](docs/photos/2026-12-14-head-area.png), [rollers](docs/photos/2026-12-15-roller-side.png) |
 | Interface card | **Catamount / IDB ATC-8**, 8-bit ISA Pertec card (originally misremembered as "Petamac") | Utilities: Catamount TPOS v3.2f etc. in `C:\PERTEC\ATC-16-1`. Chip labelled "R8242J". Jumpers: address **0x220**, IRQ 2, DACK 1, DRQ 1 (probably). `TCONFIG.SYS` `TAPE0`: type 0, DMA 4 (Pumping PIO), IRQ 0 (polled), BURST. Answers at 0x220. **64 KB on-board buffer**, which passes the driver's self-test and a full loopback ([`tools/atc8-loopback.py`](tools/atc8-loopback.py), 2026-12-20). Software kept locally in [`vendor/catamount-3.2f/`](vendor/catamount-3.2f/README.md) (git-ignored). [Photo](docs/photos/2026-12-02-pertec-card.jpg), [jumpers](docs/photos/2026-12-02-pertec-card-jumpers.jpg) |
 | Host PC | **Wincor Nixdorf BEETLE** point-of-sale PC (Intel 815 / ICH2, IT8888F PCI-to-ISA bridge, ISA/PCI riser) | `ubuntu-mainframe`, 192.168.2.146. Ubuntu 18.04 (i386) + MS-DOS 6.22 (dual boot via GRUB). **32-bit only** Celeron 1.2 GHz with 234 MB RAM, so 18.04 is the last Ubuntu it can run. Powered from a heavy-duty 4-way block on a Tapo smart plug. CMOS battery (**CR1/3N**) replaced 2026-12-03 and holding time. Onboard Intel PRO/100 VE NIC, MAC 00:03:56:05:83:5E. COM1 = ttyS0 (0x3F8, IRQ 4). Onboard VGA (82815). [Board](docs/photos/2026-12-02-pc-mainboard-full.jpg), [battery](docs/photos/2026-12-02-cmos-battery.jpg) |
 | Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. Inside the drive the cable fans out into individual wires on two card-edge connectors (J1/J2), which look fully seated (photos 2026-12-20). The cable's ground lug (yellow ring terminal) fixes under one of the cover-plate screws. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) |
@@ -103,7 +103,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
   - Real DOS shows the same failure as DOSEMU, so it isn't the emulator.
   - The tape theory is ruled out: the new tape loads, is write-enabled and was blank.
 - **Remaining suspects, all between the card's buffer and the tape:**
-  1. **Dirty head and tape path.** Rough deposits beside the head.
+  1. ~~Dirty head and tape path~~: **cleaned 2026-12-20**. It was heavily coated, with oxide along the gaps. No visible wear. Retest needed.
   2. **Roller guide bearings.** Both are rough and noisy, with short coast. Uneven tape speed and tension can cause read errors.
   3. The **J1/J2** connectors inside the drive.
   4. The card's drive-side line drivers or receivers, or the drive's formatter.
@@ -119,6 +119,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 - **2026-12-14:** a new, write-enabled tape gave the same data errors, so the tape theory was ruled out. The tape shuttled during retries and the drive made a grinding noise.
 - **2026-12-15/16:** the noise was traced to the two roller guides' bearings, and the fan is noisy too. The drive was identified as a Qualstar 1052 / Catamount PCT-9.
 - **2026-12-20:** the card self-test and 64 KB loopback passed, so the card's buffer is cleared.
+- **2026-12-20:** the head and tape path were cleaned (heavy oxide deposits; no visible head wear). The block beside the head was identified as the BOT/EOT sensor.
 
 Full details and command outputs are in [docs/host-and-dosemu.md](docs/host-and-dosemu.md).
 
@@ -164,7 +165,9 @@ Goal: run the vendor tape utility **natively**, without Linux or an emulator.
 - [x] Run under real DOS: positioning works; the data tests fail (see [Known issues](#known-issues--diagnosis)).
 - [x] Load a suitable tape (new, write-enabled, 2026-12-14): commands work, write/read round trip still fails.
 - [x] Card self-test and 64 KB buffer loopback (2026-12-20): pass.
-- [ ] Clean the head and tape path; replace roller guide bearings; check J1/J2 inside the drive.
+- [x] Clean the head and tape path (2026-12-20).
+- [x] Check J1/J2 inside the drive (2026-12-20; confirm with the status test).
+- [ ] Replace the roller guide bearings.
 - [ ] Repeat: write/read round trip ([`dos/TAPETEST.BAT`](dos/TAPETEST.BAT)) or read a known 1600 bpi tape (`TDUMP TAPE0:/BOT/EBCDIC/FILES:1 C:\OUT.TXT`).
 - [ ] Interpret the result:
   - Real data, or a clean error (parity, blank tape) → **drive and card are talking properly**.
@@ -379,7 +382,8 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [ ] Supported densities on the 1052 (1600 PE; what does the 3200 button do?). Can it read 800 NRZI? Needs the 1052 manual.
 - [x] J1/J2: inspected and reseated, original orientation restored (2026-12-20); confirm functionally with the status test
 - [x] A suitable tape: new write-enabled tape (2026-12-14)
-- [ ] Clean the head; replace the roller guide bearings and fan (specialist)
+- [x] Clean the head (2026-12-20)
+- [ ] Replace the roller guide bearings and fan (specialist)
 - [ ] No-motion drive-status test (+3) with a tape loaded
 - [ ] Repeat the write/read round trip under real DOS over COM1 after the service
 - [ ] OS: stay on Ubuntu 18.04 (last i386 Ubuntu), or later move to Debian 12 i386?
