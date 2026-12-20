@@ -403,3 +403,12 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - The **guide posts**, including the rusty cap screws and under the spring collar.
   - **Wear:** no obvious grooves or chips. There's a small dark mark on the left-hand silver stripe near the top, probably dirt, so recheck it after the second pass.
   - The housing's brown colour is largely the material itself, so it doesn't need to come up shiny.
+- **After the second cleaning pass**, five photos: [head cover inside](photos/2026-12-20-head-cover-inside-cleaned.png), [head area front](photos/2026-12-20-head-area-after-cleaning-front.png), [tape path wide](photos/2026-12-20-tape-path-after-cleaning-wide.png), [head close-up](photos/2026-12-20-head-after-cleaning.png), [roller guide](photos/2026-12-20-roller-after-cleaning.png).
+  - **Head:** clean, with no visible wear, chips or grooves. The two horizontal gap bands look the same copper-brown as the pole pieces, so they are most likely **the head's own material, not residue**.
+  - **Correction:** the black block between the head and the tape-cleaner slot has a **red translucent window on top** (wide photo). That makes it most likely the **BOT/EOT reflective-marker photosensor**, not an erase head. Clean its window gently with a dry or barely damp swab. The erase element is probably the shiny metal-faced part on the side of the head assembly.
+  - **The head cover's inside** (including the grey pad area facing the head) is clean.
+  - **Remaining dirt:**
+    - dust on the lower side of the black sensor block;
+    - a brown line of grime along the deck's front edge, below the head area;
+    - rust on the cap screws (cosmetic).
+  - **Roller guide (grooved, dark grey):** carries **white flecks or chalky specks** on the grooves and flange. They're possibly dried residue (swab foam, IPA residue or old binder) or old paint/correction-fluid flecks. Wipe them off with a damp IPA swab, without scraping. If they don't shift, note it and leave it for the bearing service. The roller bearings are still rough (see 2026-12-15).
