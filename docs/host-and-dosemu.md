@@ -596,3 +596,9 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - [HP 7980S restoration (ACMS forum)](https://forum.acms.org.au/t/hp-7980s-9-track-tape-drive-restoration/669): faults on old 9-track drives were "mostly bad capacitors", plus cleaning.
   - [TamayaTech](https://www.tamayatech.com/partsindex/qualstar.htm) lists a **refurbished Qualstar 1052, P/N 900003**, the same part number as ours: a fallback (whole replacement drive) or a parts source.
   - Nothing specific found on Catamount error codes or Qualstar runaway fixes.
+- **Checks after the drive was put back (no tape loaded, Linux only, no DOS):**
+  - **Serial link Pi ↔ BEETLE: good** both ways, with CTS/DSR present. Note: **`/tmp` on the BEETLE is cleared on reboot**, so the tools now live in `~chris/` (`serial-link-test.py`, `atc8-loopback.py`).
+  - **Card ports** `0x220–0x22F`: `FF FF FF 00 FF FF 0A FF 2A 34 FF FF FF FF 34 2A`, so the card answers. `+3=00` with no tape, as expected.
+  - **Card loopback: 17/17 PASS**, 0 FAIL: the driver test plus 16–8192-byte patterns.
+  - **`+8` card status:** `28` during fill with **no tape**, versus `2C` with a tape loaded (19:2x). So **`+8` bit `04` follows the drive (loaded/ready)**, and is another drive-presence indicator.
+  - **The drive itself can't be proven present without a tape:** `+3` reads `00` both unloaded and powered off. Loading a tape should make `+3` read `50`/`54` and `+8` gain bit `04`.
