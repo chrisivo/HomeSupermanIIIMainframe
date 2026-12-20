@@ -393,3 +393,4 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - The stainless **reference guide** with its spring collar (left).
     - The black **erase-head/sensor block** and the **tape cleaner** (right).
   - **Verdict:** heavily dirty but not visibly damaged. Clean per §5.2 with 99% IPA and foam swabs, wiping along the tape direction and paying attention to the gap lines. Re-photograph afterwards with low-angle light to check for wear.
+- **Head cleaned by the user** (99% IPA, foam-tipped swabs). [Photo](photos/2026-12-20-final-swab-after-cleaning.png) of the final swab: it shows **no visible residue**, so the last pass came away clean. An after-cleaning photo of the head face (same angle as before, low-angle light) is still to come, to compare with the [before photo](photos/2026-12-20-head-cover-off-before-cleaning.png) and judge wear.
