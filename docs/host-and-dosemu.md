@@ -446,3 +446,19 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - About 17 reversals fits the driver's write-retry loop (skip back, erase, rewrite) running after the **drive** keeps reporting errors on what it has just written.
   - **Conclusion:** no card setting tried (concurrent or Pumping PIO, high-speed inhibit, BURST or ASYNCH) changes the outcome. The drive can't verify its own writes. The remaining card experiment, real ISA DMA, is very unlikely to help, because it only changes how data reaches the card's buffer, which is already proven good.
   - **Config restored** after the test: `TCONFIG.SYS` copied back from `TCONFIG.SYS.bak-2026-12-20` (md5 `aa1de65c…` matches). `TAPE0` is back to DMA 4, high-speed inhibit 00, BURST.
+- **Analysis: ranked suspects after today's tests.**
+  - **Key clue:** after five `TBACKUP` attempts over two days, a read at BOT still finds the **same file mark straight after BOT**. If the drive were recording at all, erasing and writing at BOT should have replaced it. So the drive may **not be recording**: write current, erase, or write enable inside the drive.
+  - The alternative is that it records, but the read-after-write check fails, from weak or uneven contact or a dead read track. Only a tape mark has ever been read; a **data block has never been read successfully**, so the read path is only partly proven. The interface errors (DMA Overflow, Zero Length Record) also fit a formatter that isn't strobing data across the interface (write/read strobe lines, formatter board).
+  - **Ranked suspects:**
+    1. the drive's write path (Write/Controller board write drivers, erase, head write windings and the head PCB connector);
+    2. read-after-write failing through poor head contact, from the rough rollers or tension;
+    3. ageing electronics or a weak supply (boards date-coded 1986; electrolytics; **is the 230→120 V transformer rated well above about 150 VA?** The plate says 1.2 A at 120 V, so sag under motor load could affect write current);
+    4. the scratch tape shedding (check the head for fresh brown deposits after these runs);
+    5. a single faulty interface line (write strobe, or write-data wire).
+  - **Cheap discriminating checks:**
+    - the head for fresh deposits;
+    - the transformer's VA rating;
+    - a different tape;
+    - **a known-good recorded tape** (separates read from write);
+    - the drive's built-in self-test (separates drive from card and cable);
+    - a multimeter on the drive's supply rails.
