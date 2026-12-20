@@ -374,3 +374,12 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - Both connectors have their moulded **pin "25" end at the same side**.
   
   Final confirmation will be functional: after reassembly, commands and status (`TPOS` "Already at BOT", the +3 status test) should behave exactly as before. The connectors are TE 1-583717-1, 50-position (2×25) card-edge.
+- **Head-area close-up before cleaning** ([photo](photos/2026-12-20-head-area-closeup-before-cleaning.png)), looking along the tape path at the lower end of the head cover. From left to right:
+  1. **Head face**, partly visible at the left edge: layered metal with **brown streaks and deposits**.
+  2. **Black block with two Phillips screws** between the head and the slot. Probably the **erase head** or a sensor mount. **Don't loosen its screws**, because they set alignment.
+  3. A **slot in the beige cover holding a small bar/blade**. Most likely the **tape cleaner blade** (§5.2). Its edge carries **brown oxide build-up**.
+  4. The **lower (supply) reference guide**: a stainless post with a **spring-loaded collar** (pushes the tape edge to the reference flange) and a cap screw.
+  - **Surface rust on the screw heads** (black block, guide-post cap) suggests damp storage at some point. It's cosmetic, but rust flakes near the tape path should be wiped away.
+  - The brown deposits fit **oxide shed from old tapes**. Clean with 99% IPA per §5.2.
+  - Head **wear or scoring can't be judged from this angle**; a face-on close-up of the head with the cover off is still needed.
+  - Note: pasting images into Claude Code repeatedly delivered a stale copy of an earlier photo (identical files). Dragging the image in, or saving it to `~/Downloads`, works around it.
