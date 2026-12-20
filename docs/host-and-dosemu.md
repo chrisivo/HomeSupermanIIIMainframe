@@ -547,3 +547,10 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - the white wired connector on the Read/Formatter's right edge.
   - A small plug hanging on wires at the Read/Formatter's left edge looks the same as in the first photo, so it's probably as found.
   - Nothing obviously unseated from the photos alone. The BEETLE was still stuck in DOS or off, so the card loopback check hadn't been run yet.
+- **Card loopback after the reopen (19:2x): PASS.** The driver test `55 AA 12 34` and incrementing/random patterns from 16 to 8192 bytes all pass. `+3=54` with the drive on and tape loaded. The card is healthy.
+- **Likely real cause of the `TPOS` "hangs": a loose serial cable at the BEETLE's COM1.**
+  - The next `dos-session` (19:24) stopped at boot with the German **"A/W/I/U"** (Abort/Retry/Ignore/Fail) critical-error prompt on the BEETLE's screen, the same symptom as 2026-12-14 when the serial cable wasn't connected.
+  - The user found **the serial cable loose at the back of the BEETLE** and re-secured it. It was probably disturbed while handling the drive in the cabinet.
+  - **Mechanism:** with `CTTY COM1`, every character a program prints goes out through COM1. If the cable is loose (no DSR/CTS), output blocks, and DOS raises a critical-error prompt **on COM1 itself**, where nobody sees it.
+  - So `TPOS` looked hung, `REBOOT` was never read, and switching the drive off changed nothing. That matches all three hangs (18:22, 18:41) exactly. The serial link must have been intermittent: the boot banner and first prompt still got through.
+  - **So the J1, ribbon and 3200 suspicions were probably red herrings.** To be confirmed with a `TPOS`-only rerun.
