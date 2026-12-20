@@ -557,3 +557,7 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
 - **Confirmed (19:26):** after the COM1 cable was re-secured and the user pressed Retry at the A/W/I/U prompt, the same `dos-session` carried on. `TPOS TAPE0: /BOT` answered instantly with **"Tape Already at BOT - Continuing . . . Normal End of Positioning"**, and Ubuntu was back after 85 s.
   - **The earlier `TPOS` hangs were the loose serial cable, not the drive.** J1/J2, the inter-board ribbon and the 3200 setting are all cleared. The drive's command path works.
   - **Lesson:** if a `dos-session` command produces no output at all (not even the program banner), suspect the COM1 serial link first. Check the cable at the BEETLE before touching the drive.
+- **Serial link check, Pi ↔ BEETLE, both in Linux (19:3x): good.** New [`tools/serial-link-test.py`](../tools/serial-link-test.py), run on both ends at once (BEETLE `/dev/ttyS0`, Pi `/dev/ttyUSB0`, 9600 8N1).
+  - Each end received the other's `PING` lines cleanly.
+  - The BEETLE sees **CTS and DSR** asserted from the Pi side, which DOS needs for output over `CTTY COM1`. The Pi sees CTS and DSR once the BEETLE raises DTR/RTS.
+  - The re-secured cable is working.
