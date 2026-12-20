@@ -462,3 +462,7 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - **a known-good recorded tape** (separates read from write);
     - the drive's built-in self-test (separates drive from card and cable);
     - a multimeter on the drive's supply rails.
+- **User confirmations:**
+  - The **step-down transformer gives the correct voltage** and was bought specifically for this project. Its VA rating hasn't been checked, so sag under motor load isn't formally ruled out, but it's low on the list.
+  - **No other tape is available**, so the different-tape check isn't possible for now.
+  - **Remaining discriminators:** the head for fresh deposits; the drive's built-in self-test (switch settings needed); buying a known-good recorded tape; the specialist service.
