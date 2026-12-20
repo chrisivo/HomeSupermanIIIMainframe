@@ -383,3 +383,13 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - The brown deposits fit **oxide shed from old tapes**. Clean with 99% IPA per §5.2.
   - Head **wear or scoring can't be judged from this angle**; a face-on close-up of the head with the cover off is still needed.
   - Note: pasting images into Claude Code repeatedly delivered a stale copy of an earlier photo (identical files). Dragging the image in, or saving it to `~/Downloads`, works around it.
+- **Head with cover off, before cleaning** ([photo](photos/2026-12-20-head-cover-off-before-cleaning.png)).
+  - **Head face:** vertical stripes alternate silver (shields/laminations), copper-orange (track pole pieces) and brown (spacers or deposits). They're crossed by **two horizontal lines**, which are the **write gap and read gap** of a read-after-write head. The tape runs **along the stripes** (vertically in the photo, perpendicular to the gaps), so **wipe in that direction**.
+  - **Contour:** looks intact; no obvious chips or deep grooves at this resolution. A small irregular notch at the bottom edge of the face is outside the tape path and probably moulding. The gaps look dark and thick, possibly **oxide packed along them**.
+  - **Deposits:** the housing top and sides are coated with **brown grime and oxide dust**. There's speckled brown material on the face and housing, and loose grit on the deck around the head.
+  - **Other parts:**
+    - A green **head connection PCB** behind the head, marked `C-41`, date code `0586`.
+    - Two slotted **banana-style posts** in front: probably the **locating pins the head cover pushes onto**.
+    - The stainless **reference guide** with its spring collar (left).
+    - The black **erase-head/sensor block** and the **tape cleaner** (right).
+  - **Verdict:** heavily dirty but not visibly damaged. Clean per §5.2 with 99% IPA and foam swabs, wiping along the tape direction and paying attention to the gap lines. Re-photograph afterwards with low-angle light to check for wear.
