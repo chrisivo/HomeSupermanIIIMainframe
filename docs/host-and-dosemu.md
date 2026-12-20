@@ -531,3 +531,12 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - The **upper connector** shows its part-number face outward the same way as the lower one, and sits evenly.
   - Nothing visibly wrong. Status (J2) also read correctly after reassembly (`+3` = 74/70, with FPT and 3200 bits following the buttons). **No clear evidence J1 is wrong.**
   - Next discriminator: rerun just `TPOS TAPE0: /BOT` (at BOT, no motion expected) with **3200 off**. If it answers instantly, J1 is fine and the hang was tied to the 3200 setting. If it hangs again, J1 or the drive's command side is suspect.
+- **`TPOS` alone, 3200 off (18:41): hung again.**
+  - Beforehand `+3=54`: ready, FPT on, 3200 off.
+  - `TPOS TAPE0: /BOT` gave no output in 90 s. `REBOOT` was not processed, and the BEETLE stayed in DOS even after the user switched the drive off, so it needs a power cycle.
+  - **The 3200 setting is ruled out as the cause.** `TPOS` has hung on every run since the drive was opened; at 17:17 it was instant.
+  - **What changed in between:** J1/J2 unplugged and replugged, and **the large grey inter-board ribbon cable moved aside** to photograph the W1–W8 jumpers.
+  - **Next:** after the power cycle, rerun the card-only loopback (`tools/atc8-loopback.py`) to confirm the card is healthy. If it passes, reopen the drive and check:
+    - both ends of the Read/Formatter ↔ Write/Controller ribbon are fully seated, and it isn't trapped in the hinge;
+    - nearby plugs;
+    - J1, reseated firmly.
