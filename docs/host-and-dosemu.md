@@ -417,3 +417,16 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - The user pressed FPT on, then off: **`+3` went `50` → `54` (at 31.4 s) → `50` (at 41.1 s)**. Nothing else changed.
   - **So `+3` bit `04` = file protect (FPT), set when protected.** This matches the driver checking bit 04 for its error 0Fh, presumably "write protected". Bit `10` = ready, and bit `40` is probably online or load point.
   - **Conclusion:** the drive's status lines reach the card live through J1/J2, which have the right orientation after the reseat.
+- **Retest after head cleaning, J1/J2 reseat and status test: read OK, write/read still fails, with a new error code (17:08–17:09).** Same Control Data scratch tape, FPT off, real DOS via `DOS_CMD_TIMEOUT=240 dos-session …`. The user was standing by.
+  - `TPOS TAPE0: /BOT` → `Tape Already at BOT`.
+  - `TDUMP TAPE0:/BOT/FILES:1 C:\READ3.TXT` → `End of Dump` in 1 s: **BOT, then a file mark**, exactly as on 2026-12-14. So despite TBACKUP's attempts on 12-14, the tape still starts with a file mark. Either nothing usable was written, or only file marks were.
+  - `COPY /Y TEST.ORG TEST.BIN`, then `ECHO Y| TBACKUP C:\TAPETEST\TEST.BIN TAPE0:` → `Rewinding . . . Beginning Tape Test . . .` then **`TBACKUP Error 46 - File Mark Error on Test`** after about 23 s. Before cleaning it was `Error 2 - Interface Error - DMA Overflow` after about 53 s.
+  - The user saw the tape go **back and forth over the BOT marker** during the test.
+  - `TDIR TAPE0:` → Error 39, Tape Label Record Not Valid.
+  - `DEL TEST.BIN`, then `ECHO Y| TRESTORE TAPE0: C:\TAPETEST\TEST.BIN` → `Block Length Error … Error 40 - Tape Label Record Not Valid`. Nothing restored, so `FC /B` found no file. (Deleting `TEST.BIN` first prevents a false pass; `TEST.ORG` is intact.)
+  - `TPOS TAPE0: /BOT` → rewound in about 7 s. REBOOT sent to return to Ubuntu.
+  - **Interpretation:**
+    - The changed error (DMA Overflow → File Mark Error, sooner) shows **cleaning changed the drive's behaviour**, but the write-then-verify test still fails.
+    - TBACKUP's "tape test" writes at BOT and reads back. It now fails at the file-mark stage, so the read-back doesn't match what was written.
+    - Reads of an existing file mark work cleanly, but **nothing we write reads back correctly**. Suspects: the drive's write path (write driver/head write current, erase), the rough rollers causing tape speed or skew problems, or the card's write data lines.
+  - **Next, the decisive split:** the drive's **built-in diagnostics** (1260 manual Test 4 "Write Blocks" then Test 0/1 "Read", via the S1–S5 DIP switches on the Write/Controller board, J1 unplugged). They write and read back with **no PC, card or cable involved**. If they fail, the fault is in the drive. If they pass, it's on the card or interface side. The 1052's switch settings may differ, so a 1052 manual is needed, or careful inspection of the board's switch labels.

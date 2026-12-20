@@ -19,7 +19,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 >
 > The drive's fan is also noisy.
 >
-> **Next:** the no-motion drive-status test passed after cleaning (2026-12-20). Retry the write/read round trip, then decide whether to retry the write/read round trip before or after the roller bearings and fan are replaced by a specialist. See [Next steps](#next-steps).
+> **Latest (2026-12-20, 17:08):** after cleaning, the status test passed, but the write/read retest still fails, now with `TBACKUP Error 46 - File Mark Error on Test` instead of DMA Overflow. **Next:** run the drive's own built-in write/read diagnostic (no PC involved) to split drive from card. Then decide whether to retry the write/read round trip before or after the roller bearings and fan are replaced by a specialist. See [Next steps](#next-steps).
 
 ---
 
@@ -50,8 +50,9 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
    Previously planned as: **No-motion drive-status test.** Load a tape, then read the card's live drive-status port (+3) from Linux while toggling FPT. That proves the drive's status lines reach the card. Details are in the [findings log](docs/host-and-dosemu.md) (2026-12-20).
 3. **Roller guide bearings and fan.** Both rollers' bearings are rough, and the manual says to replace them when guides "feel rough" or "whirr". This needs a dial indicator, because runout must be under 0.0005". Plan: a local specialist ([Oxton Hi-Fi & Audio Service](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7), Wirral) with the step-by-step guide [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html). Replace the noisy fan (Qualstar 604-0010-8, 21 CFM DC) at the same time. **Send the 120 V step-down transformer with the drive.**
 4. **J1/J2:** inspected and reseated 2026-12-20 (J2 was briefly flipped, then restored to its original orientation, checked against photos). Both connectors look fully seated. The cable's ground lug fixes under one of the cover-plate screws, so make sure it's refitted when the plate goes back. Confirm with the drive-status test (step 2) that commands and status behave as before. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) and the [findings log](docs/host-and-dosemu.md).
-5. **Rerun the write/read round trip** under real DOS over COM1 (`TBACKUP` → `TRESTORE` → `FC /B`), with someone standing by at the drive and FPT off.
-6. Later: find a **Qualstar 1052 manual** (supported densities, diagnostic switches), and test the DOS network stack (onboard NIC + mTCP).
+5. **Drive-only write/read diagnostic** (new, 2026-12-20). The write/read retest after cleaning still failed, now with Error 46. Use the drive's built-in Test 4 (write blocks) then Test 0/1 (read), set by DIP switches S1–S5 on the Write/Controller board, J1 unplugged. This takes the PC, card and cable out of the picture. The settings come from the 1260 manual ([notes](docs/qualstar-1260-manual-notes.md#built-in-diagnostics-chapter-4-p3741)); confirm them for the 1052 first.
+6. **Rerun the write/read round trip** under real DOS over COM1 (`TBACKUP` → `TRESTORE` → `FC /B`), with someone standing by at the drive and FPT off.
+7. Later: find a **Qualstar 1052 manual** (supported densities, diagnostic switches), and test the DOS network stack (onboard NIC + mTCP).
 
 ---
 
@@ -120,6 +121,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 - **2026-12-14:** a new, write-enabled tape gave the same data errors, so the tape theory was ruled out. The tape shuttled during retries and the drive made a grinding noise.
 - **2026-12-15/16:** the noise was traced to the two roller guides' bearings, and the fan is noisy too. The drive was identified as a Qualstar 1052 / Catamount PCT-9.
 - **2026-12-20:** the card self-test and 64 KB loopback passed, so the card's buffer is cleared.
+- **2026-12-20 (17:08):** retest after cleaning: reading an existing file mark is fine, but TBACKUP now fails with **Error 46 - File Mark Error on Test** (was DMA Overflow), with shuttling over BOT. TRESTORE: Block Length Error. Data written still doesn't read back.
 - **2026-12-20:** the no-motion status test passed: +3 = `50` loaded, and bit `04` follows FPT.
 - **2026-12-20:** the head and tape path were cleaned (heavy oxide deposits; no visible head wear). The block beside the head was identified as the BOT/EOT sensor.
 
