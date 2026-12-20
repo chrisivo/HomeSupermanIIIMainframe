@@ -2,16 +2,24 @@
 
 Getting an old Qualstar half-inch 9-track tape drive working again, reading tapes into modern image files, and making the whole setup remotely controllable (including by an AI agent such as Claude).
 
-> **Status (2026-12-03):** No tape has been read or written successfully yet, but everything around the drive now works, and the remaining suspects are the tape and the drive's internal connectors.
+> **Status (2026-12-20):** No tape has been written and read back successfully yet. Everything on the PC side that can be tested without the drive works, including the card's buffer, so the fault is most likely on the **drive side**. The drive needs a service before more tape tests.
 >
 > **Working:**
-> - The host PC (a Wincor Nixdorf BEETLE) has a new CMOS battery and is reachable over SSH.
-> - The Pertec card answers at 0x220, and tape positioning commands (rewind, skip) work.
-> - Real DOS can be booted once from Linux, driven over **COM1 from the Raspberry Pi**, and rebooted back to Ubuntu without anyone at the machine.
+> - The **host PC** (a Wincor Nixdorf BEETLE) has a new CMOS battery and a stable power supply (heavy-duty 4-way block on a Tapo smart plug). It's reachable over SSH.
+> - **Real DOS** can be booted from Linux, driven over **COM1 from the Raspberry Pi**, and rebooted back to Ubuntu without anyone at the machine.
+> - The **Pertec card** (Catamount ATC-8) passes its own self-test, and an extended loopback test of its whole **64 KB buffer** (2026-12-20).
+> - With a new tape (2026-12-14), **commands work**: load, rewind, positioning and status.
 >
-> **Not working yet:** every data transfer fails with "DMA Overflow" or "Zero Length Record", under DOSEMU and under real DOS alike. The only test tape is **write-protected** (no write ring) and probably **blank, or written at 800 bpi**, which this drive likely can't read. That alone could explain the failures.
+> **Not working:** the write/read round trip on the new tape fails. `TBACKUP` gives "Interface Error - DMA Overflow" and `TRESTORE` gives "Block Length Error". During both, the tape shuttles back and forth, which looks like the drive retrying failed reads.
 >
-> **Next:** test with a suitable tape, and check the J1/J2 connectors inside the drive. See [Next steps](#next-steps).
+> **Suspects, drive side:**
+> - a **dirty head and tape path** (rough deposits beside the head);
+> - **worn bearings** in both black roller guides (rough, noisy, coast only about 0.5 s);
+> - the drive's internal **J1/J2** connectors.
+>
+> The drive's fan is also noisy.
+>
+> **Next:** clean the head (user, 2026-12-20). Then run a no-motion drive-status test, and have the roller bearings and fan replaced by a specialist. See [Next steps](#next-steps).
 
 ---
 
@@ -37,14 +45,12 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 ## Next steps
 
-1. **Check the drive's interface connectors.** With the drive off, remove the small cover on the Qualstar's rear where the cable enters. Check that **J1 and J2** are both plugged in, fully seated, and the right way round (pin 1). A loose J2 (the data lines) would give exactly these symptoms: commands work, data doesn't.
-2. ~~Photograph the Qualstar's model plate~~ Done 2026-12-16: **Model 1052**. Still to find: a 1052 manual (supported densities, diagnostics).
-3. **Get a suitable tape.** Either one works:
-   - a **scratch tape rated for 1600 bpi or higher, with a write ring fitted** (the FPT light must go out), for a write/read round trip; or
-   - a **known 1600 bpi data tape**, such as the CDC "IBM format, EBCDIC, 1600 BPI" reel, which is a candidate to buy. Keep it *without* a ring so it can't be overwritten.
-4. **Run the tape tests under real DOS over COM1** (see [Phase 3](#phase-3--remote-control-over-serial)), with someone standing by at the drive.
-5. ~~Buy an active VGA-to-HDMI converter~~: fitted 2026-12-05. GRUB, the Linux console and DOS (via `VGA480.COM`) all show on it.
-6. Test the DOS network stack (onboard NIC + mTCP) for moving tape images off the machine.
+1. **Clean the head and tape path** with 99% isopropyl alcohol on foam swabs: head, erase head, tape cleaner blade, guide posts (under their caps) and roller surfaces. Keep alcohol out of the roller bearings. The procedure is in [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md#tape-path-cleaning-52-p4445). Take photos before and after.
+2. **No-motion drive-status test.** Load a tape, then read the card's live drive-status port (+3) from Linux while toggling FPT. That proves the drive's status lines reach the card. Details are in the [findings log](docs/host-and-dosemu.md) (2026-12-20).
+3. **Roller guide bearings and fan.** Both rollers' bearings are rough, and the manual says to replace them when guides "feel rough" or "whirr". This needs a dial indicator, because runout must be under 0.0005". Plan: a local specialist ([Oxton Hi-Fi & Audio Service](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7), Wirral) with the step-by-step guide [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html). Replace the noisy fan (Qualstar 604-0010-8, 21 CFM DC) at the same time. **Send the 120 V step-down transformer with the drive.**
+4. **Check J1/J2** inside the drive's rear compartment while it's open: seated, and the right way round.
+5. **Rerun the write/read round trip** under real DOS over COM1 (`TBACKUP` → `TRESTORE` → `FC /B`), with someone standing by at the drive and FPT off.
+6. Later: find a **Qualstar 1052 manual** (supported densities, diagnostic switches), and test the DOS network stack (onboard NIC + mTCP).
 
 ---
 
@@ -52,21 +58,21 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 | Item | Details | Notes |
 |---|---|---|
-| Tape drive | **Qualstar MiniStreamer Model 1052**, P/N 900003, S/N 607021, **120 V** 50/60 Hz 1.2 A (run from a 230→120 V step-down transformer), fuse 2 A slow-blow 250 V. Front badge: **Catamount Corporation PCT-9** (sold by Catamount as a system with the ATC card). Half-inch 9-track, ex-University of Minnesota, property no. 8608457. [Model plate](docs/photos/2026-12-16-drive-model-plate.png), [PCT-9 badge](docs/photos/2026-12-16-drive-front-catamount-pct9-badge.png) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg) |
-| Interface card | **Catamount / IDB ATC-8**, 8-bit ISA Pertec card (originally misremembered as "Petamac") | Utilities: Catamount TPOS v3.2f etc. in `C:\PERTEC\ATC-16-1`. Chip labelled "R8242J". Jumpers: address **0x220**, IRQ 2, DACK 1, DRQ 1 (probably). `TCONFIG.SYS` `TAPE0`: type 0, DMA 4 (Pumping PIO), IRQ 0 (polled), BURST. Answers at 0x220 (port probe, 2026-12-03). [Photo](docs/photos/2026-12-02-pertec-card.jpg), [jumpers](docs/photos/2026-12-02-pertec-card-jumpers.jpg) |
-| Host PC | **Wincor Nixdorf BEETLE** point-of-sale PC (Intel 815 / ICH2, IT8888F PCI-to-ISA bridge, ISA/PCI riser) | `ubuntu-mainframe`, 192.168.2.146. Ubuntu 18.04 + MS-DOS 6.22 (dual boot via GRUB). CMOS battery (**CR1/3N**) replaced 2026-12-03 and holding time. Onboard Intel PRO/100 VE NIC, MAC 00:03:56:05:83:5E. COM1 = ttyS0 (0x3F8, IRQ 4). Onboard VGA (82815). [Board](docs/photos/2026-12-02-pc-mainboard-full.jpg), [battery](docs/photos/2026-12-02-cmos-battery.jpg) |
-| Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. J1/J2 seating inside the drive not yet checked |
+| Tape drive | **Qualstar MiniStreamer Model 1052**, P/N 900003, S/N 607021, **120 V** 50/60 Hz 1.2 A (run from a 230→120 V step-down transformer), fuse 2 A slow-blow 250 V. Front badge: **Catamount Corporation PCT-9** (sold by Catamount as a system with the ATC card). Half-inch 9-track, ex-University of Minnesota, property no. 8608457. [Model plate](docs/photos/2026-12-16-drive-model-plate.png), [PCT-9 badge](docs/photos/2026-12-16-drive-front-catamount-pct9-badge.png) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. **Needs service:** both black roller guides have rough bearings, the fan is noisy, and the head needs cleaning. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg), [head area](docs/photos/2026-12-14-head-area.png), [rollers](docs/photos/2026-12-15-roller-side.png) |
+| Interface card | **Catamount / IDB ATC-8**, 8-bit ISA Pertec card (originally misremembered as "Petamac") | Utilities: Catamount TPOS v3.2f etc. in `C:\PERTEC\ATC-16-1`. Chip labelled "R8242J". Jumpers: address **0x220**, IRQ 2, DACK 1, DRQ 1 (probably). `TCONFIG.SYS` `TAPE0`: type 0, DMA 4 (Pumping PIO), IRQ 0 (polled), BURST. Answers at 0x220. **64 KB on-board buffer**, which passes the driver's self-test and a full loopback ([`tools/atc8-loopback.py`](tools/atc8-loopback.py), 2026-12-20). Software kept locally in [`vendor/catamount-3.2f/`](vendor/catamount-3.2f/README.md) (git-ignored). [Photo](docs/photos/2026-12-02-pertec-card.jpg), [jumpers](docs/photos/2026-12-02-pertec-card-jumpers.jpg) |
+| Host PC | **Wincor Nixdorf BEETLE** point-of-sale PC (Intel 815 / ICH2, IT8888F PCI-to-ISA bridge, ISA/PCI riser) | `ubuntu-mainframe`, 192.168.2.146. Ubuntu 18.04 (i386) + MS-DOS 6.22 (dual boot via GRUB). **32-bit only** Celeron 1.2 GHz with 234 MB RAM, so 18.04 is the last Ubuntu it can run. Powered from a heavy-duty 4-way block on a Tapo smart plug. CMOS battery (**CR1/3N**) replaced 2026-12-03 and holding time. Onboard Intel PRO/100 VE NIC, MAC 00:03:56:05:83:5E. COM1 = ttyS0 (0x3F8, IRQ 4). Onboard VGA (82815). [Board](docs/photos/2026-12-02-pc-mainboard-full.jpg), [battery](docs/photos/2026-12-02-cmos-battery.jpg) |
+| Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. J1/J2 seating inside the drive not yet checked (do it when the drive is open for service) |
 | Serial console | Raspberry Pi (`dj-rig`, 192.168.2.232, also the Mixxx DJ rig) → UGREEN USB-RS232 (PL2303) → StarTech NM9FF null-modem → BEETLE COM1 | Working both ways at 9600 8N1 (2026-12-03) |
 | Display | VGA monitor, or HDMI via an active VGA-to-HDMI converter (fitted 2026-12-05) | The converter can't show 720×400 text mode, so GRUB runs at 640×480 and Linux loads `vga16fb` (640×480 console). Real DOS is made visible by `C:\VGA480.COM` in `AUTOEXEC.BAT`, which switches text mode to 640×480/60 Hz timing. The converter crops ~16 columns on the left |
 
 ### Still to acquire
 
-- **Tape:** a 1600+ bpi scratch tape with a **write ring**, and/or a known 1600 bpi data tape (CDC EBCDIC reel is a candidate).
-- ~~Active VGA-to-HDMI converter~~: fitted 2026-12-05 (doesn't do 720×400 text; worked around for Linux).
+- **Cleaning kit:** 99% isopropyl alcohol and foam-tipped swabs.
+- **Roller guide bearings:** 4 × 1/4"-bore miniature ball bearings (Qualstar 716-2501-6). Measure an old one first; the shop may source them. **Fan:** a quiet equivalent of Qualstar 604-0010-8 (check its size and voltage from its label).
+- **Qualstar 1052 manual**, ideally the service manual with schematics (ask on cctalk).
+- ~~Tape~~: a new write-enabled tape was loaded 2026-12-14 (blank, double tape mark).
 - Optional: STM32F4VE board + PCB for the microcontroller Pertec controller (Phase 6).
-- ~~USB-to-serial adapter~~: UGREEN PL2303 cable, received and working. ~~Null-modem~~: StarTech NM9FF, received and working.
-- ~~CMOS battery~~: CR1/3N fitted 2026-12-03 (type confirmed by Wincor Nixdorf BEETLE manuals; *not* the 6 V 2CR1/3N).
-- ~~Replacement PSU~~: not needed. ~~ISA NIC~~: not needed (onboard NIC has DOS drivers; see [docs/dos-networking.md](docs/dos-networking.md)).
+- ~~Active VGA-to-HDMI converter~~, ~~USB-to-serial adapter~~, ~~null-modem~~, ~~CMOS battery (CR1/3N)~~: all fitted and working. ~~Replacement PSU~~ and ~~ISA NIC~~: not needed.
 
 ---
 
@@ -84,34 +90,35 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 ## Known issues & diagnosis
 
-### Current understanding (2026-12-03)
-- **Commands work, data doesn't.** Rewind and skip (`TPOS`) behave correctly. Every data transfer fails:
-  - `TBACKUP` gives **"Interface Error - DMA Overflow"** under DOSEMU and under real DOS, with DMA 0 (concurrent PIO), DMA 4 (pumping PIO) and `/ALT`.
-  - `TINSTALL`'s controller test (real DOS) gives **"8 - Interface Error - Zero Length Record"**, and the tape runs on forwards.
-  - `TDUMP` finds a file mark at BOT and no data blocks.
-- **The only test tape is unsuitable.** It's an ORWO Typ 410 reel:
-  - **no write ring**, so the FPT light is on and the tape is write-protected;
-  - rated only for 32 flux changes/mm (≈ **800 bpi NRZI**), so it's most likely blank or 800 bpi data that a 1600/3200 drive can't read.
-  
-  This alone explains the write failures, the empty reads and the run-on searches.
-- **Ruled out or confirmed OK:**
+### Current understanding (2026-12-20)
+- **Commands work, data doesn't.** With a good, write-enabled new tape (2026-12-14), load, rewind, positioning and status all work, but:
+  - `TBACKUP` gives **"Interface Error - DMA Overflow"**;
+  - `TRESTORE` gives **"Block Length Error"**, then Error 40;
+  - the tape **shuttles back and forth**, which looks like read retries. Slowing transfers (high-speed inhibit) made no difference.
+- **The PC side is cleared:**
   - The card answers at 0x220.
-  - The controller type is right: type 0 works, type 1 gives "Device not present".
-  - The jumpers are consistent.
-  - The cable has no visible damage.
-  - The PC's power is fine.
-  - The DOSEMU Sound Blaster port clash is fixed.
-  - DMA isn't involved: the configuration uses programmed I/O, so the old "DMA through the emulator" theory doesn't apply to the current settings.
-- **Still open:**
-  - Are J1/J2 seated inside the drive?
-  - What densities does the drive support?
-  - Does a proper tape work?
+  - The controller type is right (type 0 = ATC-8).
+  - The ATC-8 driver's own buffer self-test (`55 AA 12 34`) passes on every `TPOS` start.
+  - A Linux loopback of the card's full **64 KB buffer** passes byte for byte.
+  - Real DOS shows the same failure as DOSEMU, so it isn't the emulator.
+  - The tape theory is ruled out: the new tape loads, is write-enabled and was blank.
+- **Remaining suspects, all between the card's buffer and the tape:**
+  1. **Dirty head and tape path.** Rough deposits beside the head.
+  2. **Roller guide bearings.** Both are rough and noisy, with short coast. Uneven tape speed and tension can cause read errors.
+  3. The **J1/J2** connectors inside the drive.
+  4. The card's drive-side line drivers or receivers, or the drive's formatter.
+- **Corrections to earlier notes:**
+  - Card bytes 9 and 14 are the **read-data** register, not drive status.
+  - The **live drive status is at +3** (it read `50` with a tape loaded, `00` without).
 
 ### History
 - **Original symptom (before 2026-11):** under Linux + DOSEMU, tape motion worked, but data "read" from tape looked like PC memory contents. The theory was that DOSEMU passes I/O ports through but not ISA DMA, so the card's DMA writes never reached the program's buffer.
 - **DOSEMU Sound Blaster port conflict (fixed 2026-11-29).** DOSEMU's emulated Sound Blaster sat on **0x220**, the Pertec card's address. Sound emulation is now off and moved to 0x280.
 - **2026-11-29:** the "DMA Overflow" error was reproduced under DOSEMU and then under real DOS, so it isn't an emulator problem.
 - **2026-11-29:** the FPT light was found to be on and the tape identified as an 800 bpi-rated ORWO reel.
+- **2026-12-14:** a new, write-enabled tape gave the same data errors, so the tape theory was ruled out. The tape shuttled during retries and the drive made a grinding noise.
+- **2026-12-15/16:** the noise was traced to the two roller guides' bearings, and the fan is noisy too. The drive was identified as a Qualstar 1052 / Catamount PCT-9.
+- **2026-12-20:** the card self-test and 64 KB loopback passed, so the card's buffer is cleared.
 
 Full details and command outputs are in [docs/host-and-dosemu.md](docs/host-and-dosemu.md).
 
@@ -121,7 +128,7 @@ Full details and command outputs are in [docs/host-and-dosemu.md](docs/host-and-
 
 ```
 Phase 1  Restore power to the host PC                          ✅ done (flat CMOS battery, replaced)
-Phase 2  Boot bare DOS, run the vendor utility natively        🟡 DOS works; needs a proper tape
+Phase 2  Boot bare DOS, run the vendor utility natively        🟡 commands work; data fails, drive needs service
 Phase 3  Serial console (CTTY) to a Raspberry Pi               ✅ working (2026-12-03)
 Phase 4  File transfer with Kermit (serial)                    ⏸ probably superseded by Phase 5
 Phase 5  Onboard NIC + mTCP FTP for fast image transfer        🟡 drivers staged in C:\NET, untested
@@ -154,9 +161,11 @@ Goal: run the vendor tape utility **natively**, without Linux or an emulator.
 ### Checklist
 - [x] Record the card's jumper settings: I/O base 0x220, IRQ 2, DACK 1 / DRQ 1 (2026-12-02).
 - [x] Vendor utilities installed and configured (`TCONFIG.SYS`: `TAPE0` = 0x220, type 0, DMA 4, IRQ 0).
-- [x] Run under real DOS: positioning works; the data tests fail on the unsuitable test tape (see [Known issues](#known-issues--diagnosis)).
-- [ ] Check J1/J2 inside the drive.
-- [ ] Load a **suitable** tape and repeat: write/read round trip ([`dos/TAPETEST.BAT`](dos/TAPETEST.BAT)) or read a known 1600 bpi tape (`TDUMP TAPE0:/BOT/EBCDIC/FILES:1 C:\OUT.TXT`).
+- [x] Run under real DOS: positioning works; the data tests fail (see [Known issues](#known-issues--diagnosis)).
+- [x] Load a suitable tape (new, write-enabled, 2026-12-14): commands work, write/read round trip still fails.
+- [x] Card self-test and 64 KB buffer loopback (2026-12-20): pass.
+- [ ] Clean the head and tape path; replace roller guide bearings; check J1/J2 inside the drive.
+- [ ] Repeat: write/read round trip ([`dos/TAPETEST.BAT`](dos/TAPETEST.BAT)) or read a known 1600 bpi tape (`TDUMP TAPE0:/BOT/EBCDIC/FILES:1 C:\OUT.TXT`).
 - [ ] Interpret the result:
   - Real data, or a clean error (parity, blank tape) → **drive and card are talking properly**.
   - The same Interface Errors on a good tape → suspect cabling (J1/J2), the card or the drive.
@@ -369,12 +378,16 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [x] Exact model: **Qualstar 1052** (rear plate, 2026-12-16), sold as the Catamount PCT-9.
 - [ ] Supported densities on the 1052 (1600 PE; what does the 3200 button do?). Can it read 800 NRZI? Needs the 1052 manual.
 - [ ] J1/J2 seated correctly inside the drive's rear compartment?
-- [ ] A suitable tape: 1600+ bpi scratch tape with a write ring, and/or a known 1600 bpi data tape
-- [ ] Repeat the write/read and read tests under real DOS over COM1
+- [x] A suitable tape: new write-enabled tape (2026-12-14)
+- [ ] Clean the head; replace the roller guide bearings and fan (specialist)
+- [ ] No-motion drive-status test (+3) with a tape loaded
+- [ ] Repeat the write/read round trip under real DOS over COM1 after the service
+- [ ] OS: stay on Ubuntu 18.04 (last i386 Ubuntu), or later move to Debian 12 i386?
 - [ ] Densities and origin of the tapes to be read. The test reel ("3") is **ORWO Typ 410**, rated *bis 32 FW/mm* (≈ 800 bpi NRZI only), probably from an East German system
 - [ ] Test the DOS network stack (onboard NIC + mTCP FTP)
 - [ ] Decide: DOS PC route (Phases 2–5) vs microcontroller route (Phase 6), or both
 - [x] Card identified: Catamount/IDB ATC-8, 8-bit, 0x220, IRQ 2, DACK/DRQ 1 (2026-12-02)
+- [x] Card health: self-test and 64 KB buffer loopback pass (2026-12-20)
 - [x] Vendor utilities over `CTTY`: command-line tools' messages come back over serial under real DOS (2026-12-14)
 - [x] ~~PSU fault~~: flat CMOS battery. Replaced with a CR1/3N, BIOS restored (2026-12-03)
 - [x] Serial console from the Pi to real DOS, with automatic return to Ubuntu (2026-12-03)
@@ -388,7 +401,9 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [docs/dos-networking.md](docs/dos-networking.md): onboard LAN (Intel PRO/100 VE) under real DOS, using the ODI driver + ODIPKT + mTCP. Staged in `C:\NET`, untested.
 - [docs/future/atc-software/](docs/future/atc-software/README.md): deferred Phase 7. Reverse-engineering notes on the Catamount DOS tape software (TBACKUP format, card registers, replacement plan).
 - [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md): notes from the Qualstar 1260 service manual: cleaning, built-in diagnostics (motor test without tape, drive-only write/read test), roller bearing replacement.
-- [docs/photos/](docs/photos/): drive, card, jumpers, cabling, BEETLE mainboard and CMOS battery.
+- [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html): printable step-by-step guide to replacing the roller guide bearings and setting runout.
+- [vendor/catamount-3.2f/](vendor/catamount-3.2f/README.md): where to download the original Catamount software (local copy git-ignored).
+- [docs/photos/](docs/photos/): drive, model plate, head area, rollers, card, jumpers, cabling, BEETLE mainboard and CMOS battery.
 
 ## Repo layout
 
@@ -399,7 +414,9 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 ├── docs/                ← findings log, networking notes, photos
 ├── dos/                 ← files copied to the DOS drive: AUTOEXEC.BAT, REBOOT.COM, SERIAL.ON,
 │                          TAPETEST.BAT, NET\ configs (kept CRLF via .gitattributes)
-├── tools/dosrun         ← run DOS commands headless under DOSEMU (installed on the host)
+├── tools/               ← dosrun (DOSEMU runner; currently broken by the serial AUTOEXEC), dos-session and
+│                          dos-cycle-ssh (Pi → real DOS automation), atc8-loopback.py (card buffer test)
+├── vendor/              ← original Catamount software, local only (git-ignored; README has download links)
 ├── pi/                  ← (future) serial control scripts for the Pi
 └── images/              ← (future) tape images (.tap); consider .gitignore / Git LFS
 ```
