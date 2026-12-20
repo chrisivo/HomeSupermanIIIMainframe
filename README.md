@@ -126,9 +126,12 @@ Phase 3  Serial console (CTTY) to a Raspberry Pi               ✅ working (2026
 Phase 4  File transfer with Kermit (serial)                    ⏸ probably superseded by Phase 5
 Phase 5  Onboard NIC + mTCP FTP for fast image transfer        🟡 drivers staged in C:\NET, untested
 Phase 6  (alternative) STM32-based Pertec controller over USB  ⏸ not started
+Phase 7  Replace the DOS tape software (Python + C library)     ⏸ deferred until DOS read/write works
 ```
 
 Phases 1–2 answer the key question: *does the drive actually read?* Everything after that is about convenience and remote access.
+
+**Phase 7** is a later project: replacing Catamount's DOS utilities with maintainable Python plus a small C library, run from Linux. Notes from an earlier reverse-engineering investigation, covering the `TBACKUP` tape format, the card registers, `TCONFIG.SYS` and a phased plan, are in [docs/future/atc-software/](docs/future/atc-software/README.md). They're parked until the existing DOS software can write and read a tape.
 
 ---
 
@@ -383,6 +386,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [CLAUDE.md](CLAUDE.md): working rules for Claude on this project (record findings, tape safety, host access).
 - [docs/host-and-dosemu.md](docs/host-and-dosemu.md): remote access to the host PC, DOSEMU setup, the `dosrun` helper, tape safety, and a dated **findings log** with every test result.
 - [docs/dos-networking.md](docs/dos-networking.md): onboard LAN (Intel PRO/100 VE) under real DOS, using the ODI driver + ODIPKT + mTCP. Staged in `C:\NET`, untested.
+- [docs/future/atc-software/](docs/future/atc-software/README.md): deferred Phase 7. Reverse-engineering notes on the Catamount DOS tape software (TBACKUP format, card registers, replacement plan).
 - [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md): notes from the Qualstar 1260 service manual: cleaning, built-in diagnostics (motor test without tape, drive-only write/read test), roller bearing replacement.
 - [docs/photos/](docs/photos/): drive, card, jumpers, cabling, BEETLE mainboard and CMOS battery.
 
