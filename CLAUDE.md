@@ -10,6 +10,21 @@ Whenever you discover something about the hardware, software, host machine or co
 - Anything that changes the README's diagnosis, hardware inventory or open questions: update [README.md](README.md) too.
 - Create a new file under `docs/` when a topic doesn't fit an existing one, and link it from the README.
 
+## Keep the README current
+
+The README is the project's front page and must always reflect the latest status. Whenever a finding changes the picture, update the README in the same session as the findings log, before committing. That includes something starting or stopping working, a suspect being ruled in or out, a part identified, a plan changing, or a step done.
+
+Check and update these sections:
+- the **Status** block at the top, with its date;
+- **Next steps**: strike or remove done items, and keep the order realistic;
+- the **Hardware inventory** and **Still to acquire**;
+- **Known issues & diagnosis**: the current understanding, plus a one-line history entry;
+- the **Roadmap** phase status and the Phase checklists;
+- **Open questions / TODO**;
+- **Further docs** and **Repo layout**, for any new files.
+
+Before finishing a session that produced findings, re-read the Status block and Next steps, and confirm they still match the findings log.
+
 ## Working on the host
 
 - SSH: `ssh chris@192.168.2.146` with passwordless sudo. Not `root@`.
