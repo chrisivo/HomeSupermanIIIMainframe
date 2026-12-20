@@ -19,7 +19,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 >
 > The drive's fan is also noisy.
 >
-> **Latest (2026-12-20, 17:08):** after cleaning, the status test passed, but the write/read retest still fails, now with `TBACKUP Error 46 - File Mark Error on Test` instead of DMA Overflow. **Next:** run the drive's own built-in write/read diagnostic (no PC involved) to split drive from card. Then decide whether to retry the write/read round trip before or after the roller bearings and fan are replaced by a specialist. See [Next steps](#next-steps).
+> **Latest (2026-12-20, 17:08):** after cleaning, the status test passed, but the write/read retest still fails, now with `TBACKUP Error 46 - File Mark Error on Test` instead of DMA Overflow. Slowest card settings (17:17) made no difference. **Next:** run the drive's own built-in write/read diagnostic (no PC involved) to split drive from card. Then decide whether to retry the write/read round trip before or after the roller bearings and fan are replaced by a specialist. See [Next steps](#next-steps).
 
 ---
 
@@ -121,6 +121,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 - **2026-12-14:** a new, write-enabled tape gave the same data errors, so the tape theory was ruled out. The tape shuttled during retries and the drive made a grinding noise.
 - **2026-12-15/16:** the noise was traced to the two roller guides' bearings, and the fan is noisy too. The drive was identified as a Qualstar 1052 / Catamount PCT-9.
 - **2026-12-20:** the card self-test and 64 KB loopback passed, so the card's buffer is cleared.
+- **2026-12-20 (17:17):** slowest settings (high-speed inhibit, ASYNCH) made no difference: DMA Overflow again, with about 17 back-and-forths at BOT. Error codes vary run to run.
 - **2026-12-20 (17:08):** retest after cleaning: reading an existing file mark is fine, but TBACKUP now fails with **Error 46 - File Mark Error on Test** (was DMA Overflow), with shuttling over BOT. TRESTORE: Block Length Error. Data written still doesn't read back.
 - **2026-12-20:** the no-motion status test passed: +3 = `50` loaded, and bit `04` follows FPT.
 - **2026-12-20:** the head and tape path were cleaned (heavy oxide deposits; no visible head wear). The block beside the head was identified as the BOT/EOT sensor.
