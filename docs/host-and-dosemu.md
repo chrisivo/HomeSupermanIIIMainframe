@@ -473,3 +473,19 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - The 1260 procedures use **ONLINE** and **6250**, which our panel (LOAD, FPT, 3200) lacks, so the 1052's mapping must differ.
   - **Don't try power-up button combinations blind.** Unknown modes are possible, and the 1260's Tests 2 and 3 drive the reel motors and **must not be run with a tape mounted** (equipment damage warning).
   - Way forward: open the drive, photograph the Write/Controller board and any DIP switch block with its labels, then work out a sequence. Ideally find a 1052 manual first.
+- **Qualstar 1052 manuals found on bitsavers** (forum and web search, 2026-12-20): the **1052 Service Manual 500150B** (diagnostics, J1/J2 pinout, schematics), the user's manual and guide, the product spec and the factory final test procedures. Local copies are in `vendor/qualstar-manuals/` (git-ignored). Notes are in [qualstar-1052-manual-notes.md](qualstar-1052-manual-notes.md). Key points:
+  - **3200 bpi = 25 ips, 1600 bpi = 50 ips.**
+  - A **flashing 3200 light = Read After Write Fault**: the drive itself couldn't read back what it wrote.
+  - **Front-panel tests without opening the drive:**
+    - BOT/EOT sensor check in standby;
+    - **tape motion exercise**: hold FPT+3200, press LOAD; it shoe-shines BOT↔EOT and reports start-distance faults on LOAD/3200.
+  - **DIP-switch tests:**
+    - **Test 5** (S1+S2+S4): write file marks to EOT, then read back;
+    - **Test 4** (S1+S2): write ~2K records;
+    - **Test 6** (S1+S2+S3): write/erase power at W8/W7, no motion.
+    - Never change S5–S8.
+  - **J2 carries status, read data and the IRSTR/IWSTR strobes; J1 carries commands and write data.** That confirms both connectors are passing signals correctly.
+  - **Web search, other hits:**
+    - a 2015 cctalk thread where a Qualstar 1260 owner had the same symptom, "read after write failed", refusing to write but loading and rewinding fine; no resolution posted;
+    - the VCFed "Pertec ISA interface card" thread mentions a 1052 owner;
+    - nothing found on Catamount TBACKUP Error 46.

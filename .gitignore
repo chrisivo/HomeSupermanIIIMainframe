@@ -2,3 +2,6 @@
 vendor/catamount-3.2f/*
 !vendor/catamount-3.2f/README.md
 .DS_Store
+# Qualstar manuals (scans from bitsavers): kept locally only. See vendor/qualstar-manuals/README.md
+vendor/qualstar-manuals/*
+!vendor/qualstar-manuals/README.md

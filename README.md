@@ -50,9 +50,9 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
    Previously planned as: **No-motion drive-status test.** Load a tape, then read the card's live drive-status port (+3) from Linux while toggling FPT. That proves the drive's status lines reach the card. Details are in the [findings log](docs/host-and-dosemu.md) (2026-12-20).
 3. **Roller guide bearings and fan.** Both rollers' bearings are rough, and the manual says to replace them when guides "feel rough" or "whirr". This needs a dial indicator, because runout must be under 0.0005". Plan: a local specialist ([Oxton Hi-Fi & Audio Service](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7), Wirral) with the step-by-step guide [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html). Replace the noisy fan (Qualstar 604-0010-8, 21 CFM DC) at the same time. **Send the 120 V step-down transformer with the drive.** Scope for Oxton is **mechanical only** (bearings, runout, fan). They're a hi-fi and reel-to-reel audio specialist, so data and electronics diagnostics stay with us (2026-12-20 decision).
 4. **J1/J2:** inspected and reseated 2026-12-20 (J2 was briefly flipped, then restored to its original orientation, checked against photos). Both connectors look fully seated. The cable's ground lug fixes under one of the cover-plate screws, so make sure it's refitted when the plate goes back. Confirm with the drive-status test (step 2) that commands and status behave as before. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) and the [findings log](docs/host-and-dosemu.md).
-5. **Drive-only write/read diagnostic** (new, 2026-12-20). The write/read retest after cleaning still failed, now with Error 46. Use the drive's built-in Test 4 (write blocks) then Test 0/1 (read), set by DIP switches S1–S5 on the Write/Controller board, J1 unplugged. This takes the PC, card and cable out of the picture. The settings come from the 1260 manual ([notes](docs/qualstar-1260-manual-notes.md#built-in-diagnostics-chapter-4-p3741)); confirm them for the 1052 first.
+5. **Drive-only write/read diagnostic** (new, 2026-12-20). **Now documented for our exact model:** the [1052 service manual notes](docs/qualstar-1052-manual-notes.md) give **Test 5** (S1+S2+S4: write file marks to EOT, read back) and **Test 6** (write/erase power at W8/W7, no motion). Also **check whether the 3200 light flashes** during a failed write: that's the drive's own "Read After Write Fault". The front-panel **tape motion exercise** (hold FPT+3200, press LOAD) tests motion without opening the drive. These take the PC, card and cable out of the picture. To get at the DIP switch: stand the drive on end, remove the 5 screws on the chassis bottom and swing it open. The switch is at the top right of the Write/Controller board. **Never touch S5–S8.**
 6. **Rerun the write/read round trip** under real DOS over COM1 (`TBACKUP` → `TRESTORE` → `FC /B`), with someone standing by at the drive and FPT off.
-7. Later: find a **Qualstar 1052 manual** (supported densities, diagnostic switches), and test the DOS network stack (onboard NIC + mTCP).
+7. ~~Find a Qualstar 1052 manual~~ **Found 2026-12-20** on bitsavers (service manual with diagnostics and pinout): [notes](docs/qualstar-1052-manual-notes.md). Later: test the DOS network stack (onboard NIC + mTCP).
 
 ---
 
@@ -71,7 +71,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 
 - **Cleaning kit:** 99% isopropyl alcohol and foam-tipped swabs.
 - **Roller guide bearings:** 4 × 1/4"-bore miniature ball bearings (Qualstar 716-2501-6). Measure an old one first; the shop may source them. **Fan:** a quiet equivalent of Qualstar 604-0010-8 (check its size and voltage from its label).
-- **Qualstar 1052 manual**, ideally the service manual with schematics (ask on cctalk).
+- ~~Qualstar 1052 manual~~: found on bitsavers 2026-12-20 ([notes](docs/qualstar-1052-manual-notes.md), [download links](vendor/qualstar-manuals/README.md)).
 - ~~Tape~~: a new write-enabled tape was loaded 2026-12-14 (blank, double tape mark).
 - Optional: STM32F4VE board + PCB for the microcontroller Pertec controller (Phase 6).
 - ~~Active VGA-to-HDMI converter~~, ~~USB-to-serial adapter~~, ~~null-modem~~, ~~CMOS battery (CR1/3N)~~: all fitted and working. ~~Replacement PSU~~ and ~~ISA NIC~~: not needed.
@@ -384,7 +384,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 ## Open questions / TODO
 
 - [x] Exact model: **Qualstar 1052** (rear plate, 2026-12-16), sold as the Catamount PCT-9.
-- [ ] Supported densities on the 1052 (1600 PE; what does the 3200 button do?). Can it read 800 NRZI? Needs the 1052 manual.
+- [x] Densities: 1600 bpi PE at 50 ips and 3200 bpi at 25 ips (3200 button). PE only, so no 800 NRZI (1052 service manual).
 - [x] J1/J2: inspected and reseated, original orientation restored (2026-12-20); confirm functionally with the status test
 - [x] A suitable tape: new write-enabled tape (2026-12-14)
 - [x] Clean the head (2026-12-20)
@@ -409,10 +409,12 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 - [docs/host-and-dosemu.md](docs/host-and-dosemu.md): remote access to the host PC, DOSEMU setup, the `dosrun` helper, tape safety, and a dated **findings log** with every test result.
 - [docs/dos-networking.md](docs/dos-networking.md): onboard LAN (Intel PRO/100 VE) under real DOS, using the ODI driver + ODIPKT + mTCP. Staged in `C:\NET`, untested.
 - [docs/future/atc-software/](docs/future/atc-software/README.md): deferred Phase 7. Reverse-engineering notes on the Catamount DOS tape software (TBACKUP format, card registers, replacement plan).
+- [docs/qualstar-1052-manual-notes.md](docs/qualstar-1052-manual-notes.md): notes from the **Qualstar 1052 service manual** (our exact model): front panel, error lights, front-panel and DIP-switch diagnostics, jumpers, J1/J2 pinout.
 - [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md): notes from the Qualstar 1260 service manual: cleaning, built-in diagnostics (motor test without tape, drive-only write/read test), roller bearing replacement.
 - [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md): what the drive's J1/J2 interface connectors are, why they're a suspect, and how to check them.
 - [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html): printable step-by-step guide to replacing the roller guide bearings and setting runout.
 - [vendor/catamount-3.2f/](vendor/catamount-3.2f/README.md): where to download the original Catamount software (local copy git-ignored).
+- [vendor/qualstar-manuals/](vendor/qualstar-manuals/README.md): where to download the Qualstar 1052 manuals (local copies git-ignored).
 - [docs/photos/](docs/photos/): drive, model plate, head area, rollers, card, jumpers, cabling, BEETLE mainboard and CMOS battery.
 
 ## Repo layout
@@ -426,7 +428,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 │                          TAPETEST.BAT, NET\ configs (kept CRLF via .gitattributes)
 ├── tools/               ← dosrun (DOSEMU runner; currently broken by the serial AUTOEXEC), dos-session and
 │                          dos-cycle-ssh (Pi → real DOS automation), atc8-loopback.py (card buffer test)
-├── vendor/              ← original Catamount software, local only (git-ignored; README has download links)
+├── vendor/              ← original Catamount software and Qualstar manuals, local only (git-ignored; READMEs have download links)
 ├── pi/                  ← (future) serial control scripts for the Pi
 └── images/              ← (future) tape images (.tap); consider .gitignore / Git LFS
 ```
