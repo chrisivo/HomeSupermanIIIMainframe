@@ -25,7 +25,8 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 > - Only file marks have ever been read back.
 > - A signal at full speed but none at half speed points to a **weak signal path in the drive**: head contact or tension (rough roller bearings), write current, or the read circuits.
 > - The mid-evening `TPOS` "hangs" were a **loose COM1 serial cable**, now fixed and checked with `tools/serial-link-test.py`.
-> - **Next:** roller bearings (Oxton, mechanical only), then retest. The drive's DIP-switch self-test (Test 5) is deferred. See [Next steps](#next-steps).
+> - **New lead (web search):** another Qualstar 1052 owner had the same kind of data errors, fixed by **cleaning corroded contacts inside the Pertec edge connectors**. Cheap to try first: clean the J1/J2 connector contacts and board edge fingers, and reseat the internal ribbons.
+> - **Next:** contact cleaning, then roller bearings (Oxton, mechanical only), then retest. The drive's DIP-switch self-test (Test 5) is deferred. See [Next steps](#next-steps).
 
 ---
 
