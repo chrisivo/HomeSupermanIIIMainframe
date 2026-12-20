@@ -394,3 +394,12 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - The black **erase-head/sensor block** and the **tape cleaner** (right).
   - **Verdict:** heavily dirty but not visibly damaged. Clean per §5.2 with 99% IPA and foam swabs, wiping along the tape direction and paying attention to the gap lines. Re-photograph afterwards with low-angle light to check for wear.
 - **Head cleaned by the user** (99% IPA, foam-tipped swabs). [Photo](photos/2026-12-20-final-swab-after-cleaning.png) of the final swab: it shows **no visible residue**, so the last pass came away clean. An after-cleaning photo of the head face (same angle as before, low-angle light) is still to come, to compare with the [before photo](photos/2026-12-20-head-cover-off-before-cleaning.png) and judge wear.
+- **Head after the first cleaning pass** ([photo](photos/2026-12-20-head-after-first-pass.png); compare [before](photos/2026-12-20-head-cover-off-before-cleaning.png)). **A big improvement.** The face stripes are now crisp silver, copper and brown, with the speckled grime gone.
+  - **Still to do on a second pass:**
+    - The **two gap lines** still show as brownish bands; some may be residue at the gap edges.
+    - There are some **brown deposits at the lower end of the stripes**.
+    - The **tape cleaner blade** (far right, in its slot) still has a **rust-brown edge**.
+    - The **erase head**, the black block right of the head with a shiny metal face visible, should be cleaned too.
+    - The **guide posts**, including the rusty cap screws and under the spring collar.
+  - **Wear:** no obvious grooves or chips. There's a small dark mark on the left-hand silver stripe near the top, probably dirt, so recheck it after the second pass.
+  - The housing's brown colour is largely the material itself, so it doesn't need to come up shiny.
