@@ -586,3 +586,13 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - The remaining commands (`TRESTORE`, `TDUMP`, `TPOS`) gave Error 3 - Tape Drive Not Ready, as expected with the drive off. REBOOT was sent at 21:00:32. DOS was responsive, so the serial link was fine.
   - **The first runaway since 2026-11-29 (TINSTALL test).** It came straight after a Read After Write Fault at 3200, during a rewind. **Don't repeat 3200 tests.** Check the tape for damage (stretching, creasing, tape spilled off the reel) before reusing it.
   - **Runaway details from the user:** the tape **ran completely off**, and the reel kept spinning with no tape threaded until the drive was switched off. It happened during `TDIR`'s rewind, so the tape most likely wound fully onto the **supply reel** with the free end loose. The drive didn't stop at BOT, consistent with "Lost Command" (the formatter or controller lost control). Inspect the leader (first few metres, including the BOT marker) for creasing or damage before rethreading.
+- **Web search for a fix (2026-12-20, late):**
+  - **Best lead: Josh Dersch's Qualstar 1052** ([rottedbits blog, "At Home With Josh Part 5", June 2020](https://rottedbits.blogspot.com/2020/06/at-home-with-josh-part-5-tape-drives.html)).
+    - Symptoms: shoeshining and data parity errors on reads over the Pertec cabling ("data … isn't making it from the drive to the [controller] intact").
+    - Cause: **greenish-white corrosion on the gold contacts inside the Pertec edge connectors**.
+    - Fix: spray contact cleaner into the connectors, then **wipe a thin piece of card soaked in isopropyl alcohol in and out of each slot** to scrub the contacts. Afterwards the drive read fine.
+    - Our drive shows rust on screws (damp storage). Its J1/J2 are the same kind of card-edge connectors, and our symptom is data wrong but commands and status OK. **That makes corroded contacts a strong, cheap candidate**, on J1/J2 and possibly the internal ribbon and head connectors.
+  - [cctalk 2015](https://classiccmp.org/pipermail/cctalk/2015-April/006336.html): a 1260 with "read after write failed", and a 1052 with a motion fault that "throws tape all over the room". No fixes posted.
+  - [HP 7980S restoration (ACMS forum)](https://forum.acms.org.au/t/hp-7980s-9-track-tape-drive-restoration/669): faults on old 9-track drives were "mostly bad capacitors", plus cleaning.
+  - [TamayaTech](https://www.tamayatech.com/partsindex/qualstar.htm) lists a **refurbished Qualstar 1052, P/N 900003**, the same part number as ours: a fallback (whole replacement drive) or a parts source.
+  - Nothing specific found on Catamount error codes or Qualstar runaway fixes.
