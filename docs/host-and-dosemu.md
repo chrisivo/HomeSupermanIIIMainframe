@@ -322,3 +322,17 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - By the 1260 manual (§5.2, Fig. 5-1), the head cover is removed by pulling it **straight out from the deck**, towards the viewer. On the 1052 it may need a screw undone first, so don't force it.
   - Per Fig. 5-1, the stainless posts above and below are the **reference guides** (take-up above, supply below). The layered block is the **read/write/erase head**. The **black slotted block** just below the head is most likely the **tape cleaner** (blade).
   - Cleaning: remove the cover, then use IPA (99%) on foam swabs on the head face, the tape cleaner blade and the reference guides, including under the post caps.
+
+### 2026-12-20
+
+- **ATC-8 card self-test found in the original driver, and it already passes.** I disassembled `TBACKUP.COM` and `TPOS.COM` (v3.2f, checksums matching [01-inventory](future/atc-software/01-inventory.md)) with Capstone. Each program contains **two drivers**: an 8-bit **ATC-8** driver (dispatch table at `2548h` in `TBACKUP`) and the 16-bit ATC-16 driver (table at `384Ah`). Driver function **2Fh** is the presence check. In the ATC-8 driver (`TBACKUP` `378Fh`–`3807h`) it works like this:
+  1. Setup (`3297h`): mask the card's IRQ and DMA channel, write the config byte to **base+2**, select the drive by writing `(unit<<4)|80` to **base+1**, and write to base+5.
+  2. Write a dummy byte to **base+C**, then write to **base+7** (clear buffer).
+  3. Write **`55 AA 12 34`** to **base+C** (write data), with port-84h delays.
+  4. Write `09 | select` to **base+1**, which sets the gate and check-character bits, with **no go strobe**.
+  5. Read **base+9** (read data) five times. The first read is discarded and the next four must be `55 AA 12 34`, otherwise it's **error 16 "Device Not Present"**.
+  6. Restore base+1 to the select value.
+  - **ATC-8 register layout, partial:** +1 select/control, +2 config, +3 status (bit 10 = ready, bit 04 checked for error 0Fh), +5 strobe/clear, +6 status 2, +7 clear buffer, +8 card status (bits 40/10 polled at setup), +9 read data, +C write data. So bytes 9 and 14 aren't "drive status" as guessed earlier: 9 is the read-data port.
+  - **`TPOS` runs function 2Fh on every start** (`TPOS` `0503h`) and exits with that error if it fails (wrapper at `056Eh`). Both `TPOS` runs on 2026-12-16 (drive off, and drive on with no tape) got past it to **`Error 3 - Tape Drive Not Ready`**. So **the card's buffer loopback self-test passed both times.** The card's register decoding and its buffer's write→read path work, at least for 4 bytes.
+  - That points the data-transfer fault (DMA Overflow / Block Length Error) away from the card's basic buffer and towards **larger transfers or timing, the cable/J1/J2 data lines, or the drive** (dirty head, worn guides). A possible next step, with the BEETLE on and no tape: an **extended loopback from Linux** via `/dev/port` (fill the buffer with a long pattern, read it back, and count how many bytes it holds), using the same sequence. That needs no tape and sends no go strobe.
+- **Driver software stored locally** in [`vendor/catamount-3.2f/`](../vendor/catamount-3.2f/README.md). It's git-ignored because of copyright; the README gives the download sources (Internet Archive `Catamount_ATC-16`, `3.2Manual`, WinWorld).

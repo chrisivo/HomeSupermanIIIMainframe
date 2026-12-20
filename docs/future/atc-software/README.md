@@ -1,7 +1,7 @@
 > **Status: deferred.** These notes come from an earlier, separate investigation into reverse-engineering the Catamount/IDB DOS tape software, with a view to replacing it with modern Python and a small C library. **They're parked until the drive reliably writes and reads a tape using the existing DOS utilities** (see the main [README](../../../README.md), Phase 2).
 >
 > How they relate to this project:
-> - **Where the originals are.** The docs refer to `Atc-16-1/` and `Atc-16-2/`. Those folders hold Catamount's copyrighted programs and source, and are **deliberately not in this public repo** (see [08-plan.md](08-plan.md#licensing)). Copies are on the BEETLE at `C:\PERTEC\ATC-16-1` and `ATC-16-2` (`/dos/PERTEC/…` from Linux), and in the owner's local archive.
+> - **Where the originals are.** The docs refer to `Atc-16-1/` and `Atc-16-2/`. Those folders hold Catamount's copyrighted programs and source, and are **deliberately not in this public repo** (see [08-plan.md](08-plan.md#licensing)). Put a local copy in [`vendor/catamount-3.2f/`](../../../vendor/catamount-3.2f/README.md), which is git-ignored and whose README gives the download links (Internet Archive, WinWorld). Copies are also on the BEETLE at `C:\PERTEC\ATC-16-1` and `ATC-16-2` (`/dos/PERTEC/…` from Linux).
 > - **Most of the open questions in [08-plan.md](08-plan.md) are now answered:**
 >   - **Card:** a Catamount/IDB **ATC-8**, the 8-bit version, at 0x220. The jumpers are IRQ 2, DACK 1, DRQ 1, and `TCONFIG.SYS` byte 4 = `04` means ATC-8 with "pumping" programmed I/O. Much of [05-atc16-hardware.md](05-atc16-hardware.md) describes the **ATC-16**, so check what applies to the ATC-8.
 >   - **Drive:** a **Qualstar MiniStreamer 1052**, sold by Catamount as the "PCT-9", with a Pertec interface.

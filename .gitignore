@@ -1,0 +1,4 @@
+# Catamount/IDB DOS tape software: copyrighted, kept locally only. See vendor/catamount-3.2f/README.md
+vendor/catamount-3.2f/*
+!vendor/catamount-3.2f/README.md
+.DS_Store
