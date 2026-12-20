@@ -33,7 +33,7 @@ All errors show as **flashing** lights:
   3. Remove the **cable entry cover** (two Phillips screws) and **unplug the interface cables J1/J2**.
   4. Remove the **five screws holding the bottom chassis to the frame**, located about **1/4" (6 mm) from the edges** of the bottom chassis.
   5. Swing the chassis open: the Read/Formatter PCBA is on the left, the Write/Controller and Power PCBAs on the right.
-  - Leave the many screws further in alone; they hold parts to the chassis. [Photo of our drive's bottom chassis](photos/2026-12-20-drive-bottom-chassis.png), with a "Configuration history" label reading Level 7, 7-16-86.
+  - Leave the many screws further in alone; they hold parts to the chassis. The bottom chassis carries a "Configuration history" label reading Level 7, 7-16-86.
 - **Closing (§6.1.2):**
   - Return the DIP switches to their correct positions.
   - Pull the big ribbon cable between the two boards towards you as you close, and make sure no wires are trapped in the hinge.
