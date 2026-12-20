@@ -412,3 +412,8 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - a brown line of grime along the deck's front edge, below the head area;
     - rust on the cap screws (cosmetic).
   - **Roller guide (grooved, dark grey):** carries **white flecks or chalky specks** on the grooves and flange. They're possibly dried residue (swab foam, IPA residue or old binder) or old paint/correction-fluid flecks. Wipe them off with a damp IPA swab, without scraping. If they don't shift, note it and leave it for the bearing service. The roller bearings are still rough (see 2026-12-15).
+- **No-motion drive-status test after cleaning and J1/J2 reseat: passed.** The head cover and cable plate were refitted, the drive and BEETLE powered on, and the Control Data reel loaded with FPT off ([photo](photos/2026-12-20-tape-loaded-for-retest.png)). Port reads only, from Linux via `/dev/port`; no commands were sent.
+  - Tape loaded: `+3=50 +6=02 +8=26`, with `+3` the same as 2026-12-14. (`+8` read `26` rather than the earlier `28`; unexplained, noted.)
+  - The user pressed FPT on, then off: **`+3` went `50` → `54` (at 31.4 s) → `50` (at 41.1 s)**. Nothing else changed.
+  - **So `+3` bit `04` = file protect (FPT), set when protected.** This matches the driver checking bit 04 for its error 0Fh, presumably "write protected". Bit `10` = ready, and bit `40` is probably online or load point.
+  - **Conclusion:** the drive's status lines reach the card live through J1/J2, which have the right orientation after the reseat.
