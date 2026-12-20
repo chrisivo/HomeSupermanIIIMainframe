@@ -357,3 +357,4 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     2. Wait for TPAP support in python-kasa.
     3. A community workaround (cloud integration, or a TPAP-capable MQTT bridge).
     4. Swap to a plug with a documented local API, e.g. a Shelly UK plug, which takes a plain HTTP call with no cloud.
+- **The smart plug is a Tapo P100** (the user says "TP-100"; HA reports `SMART.TAPOPLUG`). TP-Link publishes **no official local API** for it. Every local library (python-kasa, plugp100, PyP100 and others) is reverse-engineered, and the TPAP firmware broke them. The Tapo app's **Third-Party Compatibility** toggle is TP-Link's own switch for letting those local integrations work again. The officially supported local alternatives are a **Matter** variant (e.g. Tapo P100M/P110M, controlled through HA's Matter integration) or a **Shelly** plug (documented local HTTP API).
