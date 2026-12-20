@@ -540,3 +540,10 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - both ends of the Read/Formatter ↔ Write/Controller ribbon are fully seated, and it isn't trapped in the hinge;
     - nearby plugs;
     - J1, reseated firmly.
+- **Drive reopened to look for a disturbed cable** ([Write/Controller](photos/2026-12-20-write-controller-pcba-reopened.png), [Read/Formatter](photos/2026-12-20-read-formatter-pcba-reopened.png); compare the first-opening photos). Every connector visible in the first photos is still plugged in, in the same places:
+  - **the large grey inter-board ribbon**, at the bottom-right header of the Write/Controller and the lower-middle header of the Read/Formatter;
+  - the two ribbons at the top left of the Write/Controller;
+  - the head ribbon at the top of the Read/Formatter;
+  - the white wired connector on the Read/Formatter's right edge.
+  - A small plug hanging on wires at the Read/Formatter's left edge looks the same as in the first photo, so it's probably as found.
+  - Nothing obviously unseated from the photos alone. The BEETLE was still stuck in DOS or off, so the card loopback check hadn't been run yet.
