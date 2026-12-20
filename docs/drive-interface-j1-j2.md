@@ -25,7 +25,7 @@ The symptom is **commands work, data doesn't**: load, rewind, positioning and st
 Any of these can cut **some** lines while others still work, so commands get through while data bits or their timing strobes are lost or garbled:
 - a connector that has worked partly loose (the drive has been moved several times);
 - a corroded or bent pin;
-- a damaged ribbon;
+- a damaged wire, or a contact that has backed out of its housing;
 - a connector fitted the wrong way round.
 
 The card itself has been cleared: its self-test and a full 64 KB buffer loopback pass (2026-12-20).
@@ -36,7 +36,7 @@ Do this when convenient, ideally while the drive is open for the roller bearing 
 1. Switch the drive off and **unplug it**, including the 120 V step-down transformer.
 2. Remove the **cable-entry cover plate** on the rear: the two screws on the plate.
 3. **Photograph everything before touching anything.**
-4. Check both connectors are **pushed fully home and evenly**. Look for bent pins, green or white corrosion, and nicked or crushed ribbon.
+4. Check both connectors are **pushed fully home and evenly**. Look for bent pins, green or white corrosion, and nicked or crushed wires.
 5. Check **orientation**: the connector's pin-1 end (a small "1", a triangle, or a polarising key) should line up with the pin-1 mark on the board, which may be a small "1", a triangle, or a square solder pad.
 6. Check that **every wire's contact sits flush** in its housing; one that has backed out sits higher than its neighbours. Screw any **loose ground lug** (yellow ring terminal) to the chassis.
 7. If everything looks fine, unplug each connector **straight off**, without rocking it sideways hard. Inspect it and push it firmly back on. Reseating alone often cleans the contacts enough.
