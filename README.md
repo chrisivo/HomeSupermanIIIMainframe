@@ -48,7 +48,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 1. **Clean the head and tape path** with 99% isopropyl alcohol on foam swabs: head, erase head, tape cleaner blade, guide posts (under their caps) and roller surfaces. Keep alcohol out of the roller bearings. The procedure is in [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md#tape-path-cleaning-52-p4445). Take photos before and after.
 2. **No-motion drive-status test.** Load a tape, then read the card's live drive-status port (+3) from Linux while toggling FPT. That proves the drive's status lines reach the card. Details are in the [findings log](docs/host-and-dosemu.md) (2026-12-20).
 3. **Roller guide bearings and fan.** Both rollers' bearings are rough, and the manual says to replace them when guides "feel rough" or "whirr". This needs a dial indicator, because runout must be under 0.0005". Plan: a local specialist ([Oxton Hi-Fi & Audio Service](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7), Wirral) with the step-by-step guide [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html). Replace the noisy fan (Qualstar 604-0010-8, 21 CFM DC) at the same time. **Send the 120 V step-down transformer with the drive.**
-4. **J1/J2:** inspected from photos 2026-12-20. Both connectors look fully seated. The cable's ground lug fixes under one of the cover-plate screws, so make sure it's refitted when the plate goes back. Still to do: reseat both connectors. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) and the [findings log](docs/host-and-dosemu.md).
+4. **J1/J2:** inspected and reseated 2026-12-20 (J2 was briefly flipped, then restored to its original orientation, checked against photos). Both connectors look fully seated. The cable's ground lug fixes under one of the cover-plate screws, so make sure it's refitted when the plate goes back. Confirm with the drive-status test (step 2) that commands and status behave as before. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) and the [findings log](docs/host-and-dosemu.md).
 5. **Rerun the write/read round trip** under real DOS over COM1 (`TBACKUP` → `TRESTORE` → `FC /B`), with someone standing by at the drive and FPT off.
 6. Later: find a **Qualstar 1052 manual** (supported densities, diagnostic switches), and test the DOS network stack (onboard NIC + mTCP).
 
@@ -377,7 +377,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 
 - [x] Exact model: **Qualstar 1052** (rear plate, 2026-12-16), sold as the Catamount PCT-9.
 - [ ] Supported densities on the 1052 (1600 PE; what does the 3200 button do?). Can it read 800 NRZI? Needs the 1052 manual.
-- [ ] J1/J2: look seated (photos 2026-12-20); reseat when the drive is next open
+- [x] J1/J2: inspected and reseated, original orientation restored (2026-12-20); confirm functionally with the status test
 - [x] A suitable tape: new write-enabled tape (2026-12-14)
 - [ ] Clean the head; replace the roller guide bearings and fan (specialist)
 - [ ] No-motion drive-status test (+3) with a tape loaded

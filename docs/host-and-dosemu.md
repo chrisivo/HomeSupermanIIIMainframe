@@ -368,3 +368,9 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - In the Pertec interface, one connector carries mainly controller→drive signals (GO, REW, REV, write data) and the other mainly drive→controller signals (RDY, ONL, LDP, FPT, FMK, strobes, read data). That's the general standard; the exact 1052 pinout isn't confirmed.
   - **Both kinds of signal were observed working**: rewind, skip and positioning, plus "Already at BOT", "Normal End of Positioning", Not Ready when empty, and tape marks seen by TDIR. A reversed connector would move every signal to the wrong pin, half of them onto grounds, so the original orientation must have been correct.
   - The text printed on a cable housing isn't a reliable pin-1 indicator. Earlier wording in this repo ("J2 carries read data and status") was an unconfirmed simplification.
+- **J2 restored by the user** ([photo](photos/2026-12-20-j1-j2-restored.png)). Compared with the original [photo B](photos/2026-12-20-j1-j2-connectors-b.png), it matches:
+  - **Same wire-colour order** along the connector (e.g. blue, white, yellow at the left end of the upper connector; pink/blue/brown at the left and orange/yellow at the right of the lower one). Each wire is fixed in its own contact, so the order only reads the same if the housing is the same way round.
+  - **Same face showing** the moulded part number (AMP/TE **1-583717-1**, date code 9202).
+  - Both connectors have their moulded **pin "25" end at the same side**.
+  
+  Final confirmation will be functional: after reassembly, commands and status (`TPOS` "Already at BOT", the +3 status test) should behave exactly as before. The connectors are TE 1-583717-1, 50-position (2×25) card-edge.
