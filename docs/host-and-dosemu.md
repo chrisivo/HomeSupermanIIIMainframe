@@ -489,3 +489,15 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     - a 2015 cctalk thread where a Qualstar 1260 owner had the same symptom, "read after write failed", refusing to write but loading and rewinding fine; no resolution posted;
     - the VCFed "Pertec ISA interface card" thread mentions a 1052 owner;
     - nothing found on Catamount TBACKUP Error 46.
+- **User observations from today's write tests:** the drive is back in its cabinet. During the tests the **LOAD light went on and off as the BOT marker passed back and forth**, which is normal: LOAD is lit whenever the tape is at load point (§2.1.2). **The 3200 light never flashed.**
+- **What the missing 3200 flash means (1052 service manual §4.3.5, §3.11):**
+  - The drive flashes 3200 ("Read After Write Fault") **only when, after writing, it finds no read envelope and no end-of-record at all**, and so concludes nothing was written.
+  - No flash means **the drive does record something and its read-after-write head sees a signal**. So the "not recording at all" theory is **unlikely**.
+  - The failures must instead be **data errors reported to the host on IHER/ICER**. Uncorrectable (IHER) causes are:
+    - more than one dead track (read envelope below threshold: media flaw, contamination, debris, poor head contact);
+    - a parity error;
+    - an invalid postamble;
+    - a format error such as a bad preamble.
+  - The driver then rewrites the block, which is the shuttling at BOT.
+- **Interface cable now less likely:** with the default **internal parity generation (jumper W2)**, a faulty write-data line from the card would just record wrong data with matching parity. The drive's read-after-write check would pass, and the error would only show at `TRESTORE`. Since the drive itself is rejecting the writes, the fault is most likely **inside the drive's data path**: head contact or tension (rollers), one or more read or write channels, or **read amplifier gain / tracking oscillator calibration drifted after 35 years**. Test 4 exists to recalibrate this, via the "Read/Formatter FRU Procedure" in §6, which needs a scope. (This assumes W2 is still fitted; to be checked when the drive is opened.)
+- **Correction: the write-enable ring is ignored by Qualstar drives** (§2.1.3). The drive **sets file protect automatically on every load**. FPT can be toggled only at load point. Earlier notes tying the FPT light to a missing write ring were wrong. The light was simply the drive's default on load.

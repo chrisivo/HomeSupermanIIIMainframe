@@ -121,6 +121,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 - **2026-12-14:** a new, write-enabled tape gave the same data errors, so the tape theory was ruled out. The tape shuttled during retries and the drive made a grinding noise.
 - **2026-12-15/16:** the noise was traced to the two roller guides' bearings, and the fan is noisy too. The drive was identified as a Qualstar 1052 / Catamount PCT-9.
 - **2026-12-20:** the card self-test and 64 KB loopback passed, so the card's buffer is cleared.
+- **2026-12-20:** the 1052 service manual was found. The 3200 light never flashed during the failed writes, so the drive *is* recording and reading something back; the failures are data errors (dead tracks or parity). The cable is less likely, and the drive's data path, head contact or read calibration more likely. The write ring is ignored by Qualstar drives.
 - **2026-12-20 (17:17):** slowest settings (high-speed inhibit, ASYNCH) made no difference: DMA Overflow again, with about 17 back-and-forths at BOT. Error codes vary run to run.
 - **2026-12-20 (17:08):** retest after cleaning: reading an existing file mark is fine, but TBACKUP now fails with **Error 46 - File Mark Error on Test** (was DMA Overflow), with shuttling over BOT. TRESTORE: Block Length Error. Data written still doesn't read back.
 - **2026-12-20:** the no-motion status test passed: +3 = `50` loaded, and bit `04` follows FPT.
