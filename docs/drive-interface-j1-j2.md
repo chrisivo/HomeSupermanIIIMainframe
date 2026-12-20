@@ -41,3 +41,7 @@ Do this when convenient, ideally while the drive is open for the roller bearing 
 6. Check that **every wire's contact sits flush** in its housing; one that has backed out sits higher than its neighbours. Make sure the **ground lug** (yellow ring terminal) goes back under its cover-plate screw.
 7. If everything looks fine, unplug each connector **straight off**, without rocking it sideways hard. Inspect it and push it firmly back on. Reseating alone often cleans the contacts enough.
 8. Refit the cover plate. Record what you found, with photos, in the [findings log](host-and-dosemu.md).
+
+## From the 1052 service manual (found 2026-12-20)
+- **J2 goes to the Read/Formatter PCBA, and J1 to the Write/Controller PCBA, with pin 1 towards the bottom of the drive** (§6.1.2). That's the definitive orientation check next time the plate is open.
+- J2 carries status, read data and strobes; J1 carries commands and write data. Full pinout notes are in [qualstar-1052-manual-notes.md](qualstar-1052-manual-notes.md#j1j2-interface-3-tables-3-13-2).

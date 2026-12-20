@@ -27,6 +27,17 @@ All errors show as **flashing** lights:
 
 ## Built-in service diagnostics: need the drive opened (§7.3–7.4)
 - **Opening the drive (§2.5):** power off and stand the drive on end, switches up. Remove the **five #8 Phillips screws** around the edge of the chassis bottom, then swing the chassis open. The **Write/Controller PCBA** is on the right: the top board on the power supply chassis.
+- **Full opening procedure (§6.1.1):**
+  1. Unplug the power cord.
+  2. Stand the drive **on end with the push buttons at the top**.
+  3. Remove the **cable entry cover** (two Phillips screws) and **unplug the interface cables J1/J2**.
+  4. Remove the **five screws holding the bottom chassis to the frame**, located about **1/4" (6 mm) from the edges** of the bottom chassis.
+  5. Swing the chassis open: the Read/Formatter PCBA is on the left, the Write/Controller and Power PCBAs on the right.
+  - Leave the many screws further in alone; they hold parts to the chassis. [Photo of our drive's bottom chassis](photos/2026-12-20-drive-bottom-chassis.png), with a "Configuration history" label reading Level 7, 7-16-86.
+- **Closing (§6.1.2):**
+  - Return the DIP switches to their correct positions.
+  - Pull the big ribbon cable between the two boards towards you as you close, and make sure no wires are trapped in the hinge.
+  - Refit the screws, then **reconnect J2 to the Read PCBA and J1 to the Write PCBA, with pin 1 towards the bottom of the drive**. Refit the cable entry cover.
 - **DIP switch:** 8 positions, S1–S8, in the **upper right corner** of that board. A switch is **on when the slider is up**.
   - **S5–S8 control the reel motors and are factory set. Never change them.**
   - S2 has no effect on current production. S3/S4 set the write inter-block gap (both off = 0.6 in, the default).
