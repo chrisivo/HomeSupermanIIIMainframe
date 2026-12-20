@@ -561,3 +561,18 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - Each end received the other's `PING` lines cleanly.
   - The BEETLE sees **CTS and DSR** asserted from the Pi side, which DOS needs for output over `CTTY COM1`. The Pi sees CTS and DSR once the BEETLE raises DTR/RTS.
   - The re-secured cable is working.
+- **Regular 1600 bpi write/read test with a confirmed-good serial link (20:50–20:52): still failing, new error code.** Serial check passed beforehand. `+3=50`: ready, FPT off, 3200 off. The user stood by.
+  - `TBACKUP` → `Beginning Tape Test . . .` then **`Error 45 - Length Error in Test Record`** after about 12 s.
+  - The user saw **about 12 back-and-forths** with the LOAD light alternating (tape crossing BOT).
+  - `TDIR` → Error 39. `TRESTORE` → `Block Length Error … Error 40`; nothing restored. Rewind fine; Ubuntu back after 85 s.
+  - **Error codes so far, for the same test:**
+    - Error 2, DMA Overflow: the card received **more** bytes than expected;
+    - Error 46, File Mark Error on Test;
+    - Error 45, Length Error in Test Record: the read-back record had the **wrong length**;
+    - `TRESTORE` always gives Block Length Error;
+    - `TINSTALL`'s test once gave Zero Length Record: **no** bytes.
+  - **Pattern:** what comes back varies between too long, too short and nothing, and the length of read-back blocks is never right. That points at **the read data path delivering the wrong number of characters**. Candidates:
+    - the drive's formatter dropping or adding characters because the read signal is poor (several weak tracks; head contact or tension; read amplifier calibration);
+    - the **read strobe (IRSTR, on J2)** being unreliable between drive and card (cable, line receiver on the card, or driver on the drive).
+  - Only a tape mark has ever been read successfully; tape marks don't depend on character counts.
+  - **Next idea (read only):** `TDUMP` the first block at BOT to see what length and content actually come back from the test record.
