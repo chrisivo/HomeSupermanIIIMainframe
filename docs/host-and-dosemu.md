@@ -350,3 +350,10 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
     3. Trim 18.04 instead: remove `lightdm` and the desktop to free RAM.
   - Recommendation: don't change the OS while the tape fault is still being chased.
 - **Next no-motion drive test (planned after head cleaning).** Port **+3 looks like live drive status**: the driver tests bit `10` there for ready (it's the source of `TPOS` Error 3) and bit `04` for error `0Fh`. It read `50` with a tape loaded on 2026-12-14 and `00` with no tape. Plan: the user loads a tape; read +3 from Linux (expect `50`); toggle **FPT** and watch for a bit (probably `04`) following it; unload and expect `00`. This uses reads only and no commands, and proves the drive's status lines reach the card through the cable. Note that the extended loopback exercised **only the card**; it never commanded the drive and the gate bit isolated the buffer from the drive's data lines.
+- **Power automation via the Tapo plug: blocked for now.** The plan is for the Pi to switch the rig's Tapo plug (192.168.2.157, `SMART.TAPOPLUG`) through Home Assistant. Safety rules: a clean BEETLE shutdown first, power cut only once ping fails, never during a tape command. Adding the plug to HA's TP-Link integration fails with `Unsupported device … encrypt_type='TPAP'`.
+  - Newer Tapo firmware uses the **TPAP** encryption scheme, which python-kasa (and so HA's TP-Link integration) doesn't support yet. See [python-kasa #1590](https://github.com/python-kasa/python-kasa/issues/1590) and [HA core #157038](https://github.com/home-assistant/core/issues/157038).
+  - Options:
+    1. In the Tapo app, enable **Third-Party Compatibility** and power-cycle the plug. Reported to fix it for some people ([HA community](https://community.home-assistant.io/t/fix-for-tapo-p115-and-other-tapo-devices-not-working-in-home-assistant-after-firmware-update/977578)).
+    2. Wait for TPAP support in python-kasa.
+    3. A community workaround (cloud integration, or a TPAP-capable MQTT bridge).
+    4. Swap to a plug with a documented local API, e.g. a Shelly UK plug, which takes a plain HTTP call with no cloud.
