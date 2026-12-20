@@ -467,3 +467,9 @@ The tape can **spin out of control** if the wrong commands are issued. Before ru
   - **No other tape is available**, so the different-tape check isn't possible for now.
   - **Remaining discriminators:** the head for fresh deposits; the drive's built-in self-test (switch settings needed); buying a known-good recorded tape; the specialist service.
 - **Decision (user):** Oxton Hi-Fi is trusted for the **mechanical work only** (roller bearings, runout, fan), not for data or electronics diagnostics. They're a hi-fi firm with reel-to-reel audio experience. The drive self-test, read/write validation and any electronics fault-finding stay in-house. If board-level help is needed, look for a vintage computing contact instead (e.g. VCFed forum, TNMOC or Centre for Computing History volunteers; see the README's "Getting help").
+- **Can the self-test be started from the front panel alone? Not on the 1260, and probably not on ours.** 1260 manual §4.1 (p.37):
+  - Diagnostic mode is entered **only via DIP switch S1 on the Write/Controller PCBA**. Power off, set S1 ON, power on; the microprocessor reads S1 at power-up. Tests are chosen with S2–S5 (Table 4-1).
+  - There's **no front-panel button combination**. In diagnostic mode the front-panel buttons are re-purposed per test.
+  - The 1260 procedures use **ONLINE** and **6250**, which our panel (LOAD, FPT, 3200) lacks, so the 1052's mapping must differ.
+  - **Don't try power-up button combinations blind.** Unknown modes are possible, and the 1260's Tests 2 and 3 drive the reel motors and **must not be run with a tape mounted** (equipment damage warning).
+  - Way forward: open the drive, photograph the Write/Controller board and any DIP switch block with its labels, then work out a sequence. Ideally find a 1052 manual first.
