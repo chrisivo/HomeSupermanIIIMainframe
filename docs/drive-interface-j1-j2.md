@@ -16,8 +16,8 @@ Exactly which signal is on which connector is in the drive's interface manual (n
 ## On our setup
 - The ATC-8 card has a **single 50-pin D connector**.
 - The cable from it enters the drive through the **small rectangular cover plate with a rubber grommet** on the rear panel. See the [photo](photos/2026-12-16-drive-rear-cable-cover.png).
-- Behind that plate it splits into **two ribbon cables** that plug onto the drive's board at **J1 and J2**.
-- **Nobody has looked inside that compartment yet.**
+- Behind that plate the round cable fans out into **individual coloured wires** (not ribbon cable). Each wire is terminated in its own contact in one of **two black 50-way card-edge connectors**, which push onto the edge of the drive's interface board.
+- **Inspected from photos on 2026-12-20** ([A](photos/2026-12-20-j1-j2-connectors-a.png), [B](photos/2026-12-20-j1-j2-connectors-b.png)). Both connectors look fully and evenly seated, with no visible damage. Orientation couldn't be confirmed from the photos. A **yellow ring-terminal ground wire is lying loose** and should be screwed to the chassis.
 
 ## Why they're a suspect
 The symptom is **commands work, data doesn't**: load, rewind, positioning and status are fine, but writing and reading back fail with "DMA Overflow" and "Block Length Error" (see the [findings log](host-and-dosemu.md), 2026-12-14).
@@ -37,6 +37,7 @@ Do this when convenient, ideally while the drive is open for the roller bearing 
 2. Remove the **cable-entry cover plate** on the rear: the two screws on the plate.
 3. **Photograph everything before touching anything.**
 4. Check both connectors are **pushed fully home and evenly**. Look for bent pins, green or white corrosion, and nicked or crushed ribbon.
-5. Check **orientation**: each ribbon's coloured stripe (pin 1) should line up with the pin-1 mark on the board, which may be a small "1", a triangle, or a square solder pad.
-6. If everything looks fine, unplug each connector **straight off**, without rocking it sideways hard. Inspect it and push it firmly back on. Reseating alone often cleans the contacts enough.
-7. Refit the cover plate. Record what you found, with photos, in the [findings log](host-and-dosemu.md).
+5. Check **orientation**: the connector's pin-1 end (a small "1", a triangle, or a polarising key) should line up with the pin-1 mark on the board, which may be a small "1", a triangle, or a square solder pad.
+6. Check that **every wire's contact sits flush** in its housing; one that has backed out sits higher than its neighbours. Screw any **loose ground lug** (yellow ring terminal) to the chassis.
+7. If everything looks fine, unplug each connector **straight off**, without rocking it sideways hard. Inspect it and push it firmly back on. Reseating alone often cleans the contacts enough.
+8. Refit the cover plate. Record what you found, with photos, in the [findings log](host-and-dosemu.md).

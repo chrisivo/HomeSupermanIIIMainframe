@@ -15,7 +15,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 > **Suspects, drive side:**
 > - a **dirty head and tape path** (rough deposits beside the head);
 > - **worn bearings** in both black roller guides (rough, noisy, coast only about 0.5 s);
-> - the drive's internal **J1/J2** connectors.
+> - the drive's internal **J1/J2** connectors. They look seated, but a **cable ground lug is loose** inside.
 >
 > The drive's fan is also noisy.
 >
@@ -48,7 +48,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 1. **Clean the head and tape path** with 99% isopropyl alcohol on foam swabs: head, erase head, tape cleaner blade, guide posts (under their caps) and roller surfaces. Keep alcohol out of the roller bearings. The procedure is in [docs/qualstar-1260-manual-notes.md](docs/qualstar-1260-manual-notes.md#tape-path-cleaning-52-p4445). Take photos before and after.
 2. **No-motion drive-status test.** Load a tape, then read the card's live drive-status port (+3) from Linux while toggling FPT. That proves the drive's status lines reach the card. Details are in the [findings log](docs/host-and-dosemu.md) (2026-12-20).
 3. **Roller guide bearings and fan.** Both rollers' bearings are rough, and the manual says to replace them when guides "feel rough" or "whirr". This needs a dial indicator, because runout must be under 0.0005". Plan: a local specialist ([Oxton Hi-Fi & Audio Service](https://maps.app.goo.gl/veXQkje9NBoqJ1Kf7), Wirral) with the step-by-step guide [docs/roller-bearing-replacement.html](docs/roller-bearing-replacement.html). Replace the noisy fan (Qualstar 604-0010-8, 21 CFM DC) at the same time. **Send the 120 V step-down transformer with the drive.**
-4. **Check J1/J2** inside the drive's rear compartment while it's open: seated, and the right way round. What they are and how to check them: [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md).
+4. **J1/J2:** inspected from photos 2026-12-20. Both connectors look fully seated. **A yellow ring-terminal ground wire is loose in the compartment and should be screwed to the chassis.** Still to do: reseat both connectors and fix the ground lug. See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) and the [findings log](docs/host-and-dosemu.md).
 5. **Rerun the write/read round trip** under real DOS over COM1 (`TBACKUP` → `TRESTORE` → `FC /B`), with someone standing by at the drive and FPT off.
 6. Later: find a **Qualstar 1052 manual** (supported densities, diagnostic switches), and test the DOS network stack (onboard NIC + mTCP).
 
@@ -61,7 +61,7 @@ Getting an old Qualstar half-inch 9-track tape drive working again, reading tape
 | Tape drive | **Qualstar MiniStreamer Model 1052**, P/N 900003, S/N 607021, **120 V** 50/60 Hz 1.2 A (run from a 230→120 V step-down transformer), fuse 2 A slow-blow 250 V. Front badge: **Catamount Corporation PCT-9** (sold by Catamount as a system with the ATC card). Half-inch 9-track, ex-University of Minnesota, property no. 8608457. [Model plate](docs/photos/2026-12-16-drive-model-plate.png), [PCT-9 badge](docs/photos/2026-12-16-drive-front-catamount-pct9-badge.png) | Front panel: LOAD, FPT (file protect), 3200 (density; unlit presumably 1600). SwitchBot pushers fitted on LOAD and FPT. Interface cable is hard-wired into a rear compartment with internal **J1 + J2** Pertec connectors. **Needs service:** both black roller guides have rough bearings, the fan is noisy, and the head needs cleaning. [Front](docs/photos/2026-11-29-drive-front.jpg), [rear](docs/photos/2026-12-02-drive-rear.jpg), [head area](docs/photos/2026-12-14-head-area.png), [rollers](docs/photos/2026-12-15-roller-side.png) |
 | Interface card | **Catamount / IDB ATC-8**, 8-bit ISA Pertec card (originally misremembered as "Petamac") | Utilities: Catamount TPOS v3.2f etc. in `C:\PERTEC\ATC-16-1`. Chip labelled "R8242J". Jumpers: address **0x220**, IRQ 2, DACK 1, DRQ 1 (probably). `TCONFIG.SYS` `TAPE0`: type 0, DMA 4 (Pumping PIO), IRQ 0 (polled), BURST. Answers at 0x220. **64 KB on-board buffer**, which passes the driver's self-test and a full loopback ([`tools/atc8-loopback.py`](tools/atc8-loopback.py), 2026-12-20). Software kept locally in [`vendor/catamount-3.2f/`](vendor/catamount-3.2f/README.md) (git-ignored). [Photo](docs/photos/2026-12-02-pertec-card.jpg), [jumpers](docs/photos/2026-12-02-pertec-card-jumpers.jpg) |
 | Host PC | **Wincor Nixdorf BEETLE** point-of-sale PC (Intel 815 / ICH2, IT8888F PCI-to-ISA bridge, ISA/PCI riser) | `ubuntu-mainframe`, 192.168.2.146. Ubuntu 18.04 (i386) + MS-DOS 6.22 (dual boot via GRUB). **32-bit only** Celeron 1.2 GHz with 234 MB RAM, so 18.04 is the last Ubuntu it can run. Powered from a heavy-duty 4-way block on a Tapo smart plug. CMOS battery (**CR1/3N**) replaced 2026-12-03 and holding time. Onboard Intel PRO/100 VE NIC, MAC 00:03:56:05:83:5E. COM1 = ttyS0 (0x3F8, IRQ 4). Onboard VGA (82815). [Board](docs/photos/2026-12-02-pc-mainboard-full.jpg), [battery](docs/photos/2026-12-02-cmos-battery.jpg) |
-| Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. J1/J2 seating inside the drive not yet checked (do it when the drive is open for service; see [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md)) |
+| Cabling | **One** cable: 50-pin D-sub at the card, hard-wired into the drive, where it splits to J1 and J2 | No visible damage. Inside the drive the cable fans out into individual wires on two card-edge connectors (J1/J2), which look fully seated (photos 2026-12-20). **A ground lug (yellow ring terminal) is loose and needs screwing to the chassis.** See [docs/drive-interface-j1-j2.md](docs/drive-interface-j1-j2.md) |
 | Serial console | Raspberry Pi (`dj-rig`, 192.168.2.232, also the Mixxx DJ rig) → UGREEN USB-RS232 (PL2303) → StarTech NM9FF null-modem → BEETLE COM1 | Working both ways at 9600 8N1 (2026-12-03) |
 | Display | VGA monitor, or HDMI via an active VGA-to-HDMI converter (fitted 2026-12-05) | The converter can't show 720×400 text mode, so GRUB runs at 640×480 and Linux loads `vga16fb` (640×480 console). Real DOS is made visible by `C:\VGA480.COM` in `AUTOEXEC.BAT`, which switches text mode to 640×480/60 Hz timing. The converter crops ~16 columns on the left |
 
@@ -377,7 +377,7 @@ Commercial repair of 9-track drives is close to nonexistent now. Realistic route
 
 - [x] Exact model: **Qualstar 1052** (rear plate, 2026-12-16), sold as the Catamount PCT-9.
 - [ ] Supported densities on the 1052 (1600 PE; what does the 3200 button do?). Can it read 800 NRZI? Needs the 1052 manual.
-- [ ] J1/J2 seated correctly inside the drive's rear compartment?
+- [ ] J1/J2: look seated (photos 2026-12-20); reseat, and screw down the loose ground lug
 - [x] A suitable tape: new write-enabled tape (2026-12-14)
 - [ ] Clean the head; replace the roller guide bearings and fan (specialist)
 - [ ] No-motion drive-status test (+3) with a tape loaded
